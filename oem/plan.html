@@ -101,10 +101,6 @@ aside select,aside input.date,aside input[type=text]{font-size:13px;padding:6px 
 .seq{background:#eef2ff;color:#4f46e5;font-size:11px;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .nname{flex:1;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .node-row input.date{width:126px;flex-shrink:0;font-size:12px;padding:4px 6px}
-.node-row input.ncolor{width:26px;height:22px;padding:0;border:none;background:none;cursor:pointer;flex-shrink:0}
-.cm-date input.cmc{width:24px;height:20px;padding:0;border:none;background:none;cursor:pointer;vertical-align:middle}
-.cm-date .cmcr{border:none;background:none;color:var(--tx3,#9ca3af);cursor:pointer;font-size:12px;padding:0 1px;vertical-align:middle}
-.node-row .nreset{border:none;background:none;color:var(--tx3,#9ca3af);cursor:pointer;font-size:13px;padding:0 2px;flex-shrink:0}
 .node-row.off{opacity:.45}
 #nodeForm{margin-top:8px}#btnAddNode{width:100%}
 #btnAddNode{background:var(--accent,#007aff);color:#fff;border-color:transparent;font-weight:500}
@@ -522,7 +518,6 @@ function addMonths(d,n){
 /* 自定义节点日期项：{d:'yyyy-mm-dd', n:'名称'}（兼容旧的字符串形式） */
 function cmDate(x){ return typeof x === 'string' ? x : ((x && x.d) || ''); }
 function cmName(x){ return (x && typeof x === 'object' && x.n) || ''; }
-function cmColor(x){ return (x && typeof x === 'object' && typeof x.c === 'string' && /^#[0-9a-f]{6}$/i.test(x.c)) ? x.c : ''; }
 function cmItem(d, n){ return { d:d || '', n:n || '' }; }
 function trunc(s,n){ s = String(s); return s.length > n ? s.slice(0,n-1) + '…' : s; }
 function abbr(s){ return String(s).replace(/\s*[\(（][^()（）]*[\)）]$/, ''); }
@@ -545,7 +540,7 @@ zh: {
   toastNeedGenStart:'请先选择开始日期',
   btnSelAll:'全选', btnDeselAll:'取消全选', cmDateNamePh:'名称（如 T0）',
   startDate:'开始日期', endDate:'结束日期',
-  legendMs:'里程碑', legendDoneMs:'已完成（日期已到）', msColorLbl:'里程碑颜色', nodeColorTitle:'单独设置这个节点的颜色（点 × 恢复跟随）', szGut:'左列宽', szMs:'里程碑行高', szCm:'节点排高', rzCmTip:'拖动调整这一排的高度（双击恢复默认）', szAuto:'自动', rzGutTip:'拖动调整左列宽度', rzMsTip:'拖动调整里程碑行高度', legendPhase:'阶段区间', legendRec:'推荐任务', legendCustom:'自定义任务', legendTasks:'任务',
+  legendMs:'里程碑', legendDoneMs:'已完成（日期已到）', msColorLbl:'里程碑颜色', szGut:'左列宽', szMs:'里程碑行高', szCm:'节点排高', rzCmTip:'拖动调整这一排的高度（双击恢复默认）', szAuto:'自动', rzGutTip:'拖动调整左列宽度', rzMsTip:'拖动调整里程碑行高度', legendPhase:'阶段区间', legendRec:'推荐任务', legendCustom:'自定义任务', legendTasks:'任务',
   today:'今天', warnInvert:'深红色节点 = 日期倒置',
   emptyHint:'请先选择主机厂，并在左侧填写各客户节点的日期，甘特图将自动生成。<br>也可以点「载入示例日期」先看效果。',
   hintNoPhase:'该主机厂暂无可锚定的阶段', hintNoTasks:'暂无自定义任务，可在下方添加', hintNoNodes:'请先选择主机厂',
@@ -578,7 +573,7 @@ en: {
   toastNeedGenStart:'Please pick a start date first',
   btnSelAll:'Select All', btnDeselAll:'Deselect All', cmDateNamePh:'Name (e.g. T0)',
   startDate:'Start Date', endDate:'End Date',
-  legendMs:'Milestone', legendDoneMs:'Done (date reached)', msColorLbl:'Milestone color', nodeColorTitle:'Set this node’s own color (× resets to follow)', szGut:'Label width', szMs:'Milestone row', szCm:'Lane height', rzCmTip:'Drag to resize this lane (double-click to reset)', szAuto:'Auto', rzGutTip:'Drag to resize label column', rzMsTip:'Drag to resize milestone row', legendPhase:'Phase', legendRec:'Recommended', legendCustom:'Custom', legendTasks:'Tasks',
+  legendMs:'Milestone', legendDoneMs:'Done (date reached)', msColorLbl:'Milestone color', szGut:'Label width', szMs:'Milestone row', szCm:'Lane height', rzCmTip:'Drag to resize this lane (double-click to reset)', szAuto:'Auto', rzGutTip:'Drag to resize label column', rzMsTip:'Drag to resize milestone row', legendPhase:'Phase', legendRec:'Recommended', legendCustom:'Custom', legendTasks:'Tasks',
   today:'Today', warnInvert:'Dark red milestone = inverted dates',
   emptyHint:'Please select an OEM and fill in the milestone dates on the left; the Gantt chart generates automatically.<br>You can also click "Load sample dates" for a preview.',
   hintNoPhase:'No mappable phases for this OEM', hintNoTasks:'No custom tasks yet — add below', hintNoNodes:'Please select an OEM first',
@@ -611,7 +606,7 @@ de: {
   toastNeedGenStart:'Bitte zuerst ein Startdatum wählen',
   btnSelAll:'Alle wählen', btnDeselAll:'Alle abwählen', cmDateNamePh:'Name (z. B. T0)',
   startDate:'Startdatum', endDate:'Enddatum',
-  legendMs:'Meilenstein', legendDoneMs:'Erledigt (Datum erreicht)', msColorLbl:'Meilensteinfarbe', nodeColorTitle:'Eigene Farbe für diesen Meilenstein (× = folgen)', szGut:'Spaltenbreite', szMs:'Meilensteinzeile', szCm:'Spurhöhe', rzCmTip:'Ziehen, um die Höhe dieser Spur zu ändern (Doppelklick = zurücksetzen)', szAuto:'Auto', rzGutTip:'Ziehen, um die Spaltenbreite zu ändern', rzMsTip:'Ziehen, um die Zeilenhöhe zu ändern', legendPhase:'Phase', legendRec:'Empfohlen', legendCustom:'Eigene', legendTasks:'Aufgaben',
+  legendMs:'Meilenstein', legendDoneMs:'Erledigt (Datum erreicht)', msColorLbl:'Meilensteinfarbe', szGut:'Spaltenbreite', szMs:'Meilensteinzeile', szCm:'Spurhöhe', rzCmTip:'Ziehen, um die Höhe dieser Spur zu ändern (Doppelklick = zurücksetzen)', szAuto:'Auto', rzGutTip:'Ziehen, um die Spaltenbreite zu ändern', rzMsTip:'Ziehen, um die Zeilenhöhe zu ändern', legendPhase:'Phase', legendRec:'Empfohlen', legendCustom:'Eigene', legendTasks:'Aufgaben',
   today:'Heute', warnInvert:'Dunkelroter Meilenstein = verdrehte Daten',
   emptyHint:'Bitte einen OEM wählen und links die Meilensteintermine eintragen; das Gantt-Diagramm wird automatisch erzeugt.<br>Auch „Beispieldaten laden" zeigt eine Vorschau.',
   hintNoPhase:'Für diesen OEM keine zuordenbaren Phasen', hintNoTasks:'Noch keine eigenen Aufgaben – unten hinzufügen', hintNoNodes:'Bitte zuerst einen OEM wählen',
@@ -697,18 +692,17 @@ function buildOemOptions(){
   sel.value = state.oem || '';
 }
 
-var state = { oem:'', projectName:'', dates:{}, tasks:[], excluded:{}, recTasks:{}, customMs:[], addNodes:{}, showPhase:true, showMs:true, msColor:'#dc2626', nodeColors:{}, gutW:0, msRowH:0, cmRowH:0, logoLeft:'', logoRight:'' };
+var state = { oem:'', projectName:'', dates:{}, tasks:[], excluded:{}, recTasks:{}, customMs:[], addNodes:{}, showPhase:true, showMs:true, msColor:'#dc2626', gutW:0, msRowH:0, cmRowH:0, logoLeft:'', logoRight:'' };
 var LS_KEY = 'gantt-tool-v1';
 function msColor(){ return /^#[0-9a-f]{6}$/i.test(state.msColor || '') ? state.msColor : '#dc2626'; }
 function msStroke(){ var n = parseInt(msColor().slice(1), 16), r = Math.max(0, (n >> 16) - 60), g = Math.max(0, ((n >> 8) & 255) - 60), b = Math.max(0, (n & 255) - 60); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
 function shadeOf(c){ var n = parseInt(c.slice(1), 16), r = Math.max(0, (n >> 16) - 60), g = Math.max(0, ((n >> 8) & 255) - 60), b = Math.max(0, (n & 255) - 60); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
-function nodeColor(name){ var c = state.nodeColors && state.nodeColors[name]; return (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? c : null; }
 function syncMsColorUI(){ var c = msColor(), inp = $('msColorIn'); if(inp) inp.value = c; var dot = $('msDot'); if(dot) dot.style.background = c; var ck = $('ckMs'); if(ck) ck.style.accentColor = c; }
 function save(){
   try{
     var data = { oem:state.oem, projectName:state.projectName, dates:state.dates,
       excluded:state.excluded, recTasks:state.recTasks, tasks:state.tasks,
-      customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(), nodeColors:state.nodeColors || {},
+      customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(),
       gutW:state.gutW || 0, msRowH:state.msRowH || 0, cmRowH:state.cmRowH || 0,
       logoLeft:state.logoLeft || '', logoRight:state.logoRight || '',
       creatorName:$('creatorName') ? $('creatorName').value : '',
@@ -749,8 +743,6 @@ function load(){
     if(typeof d.showPhase === 'boolean') state.showPhase = d.showPhase;
     if(typeof d.showMs === 'boolean') state.showMs = d.showMs;
     if(typeof d.msColor === 'string' && /^#[0-9a-f]{6}$/i.test(d.msColor)) state.msColor = d.msColor;
-    state.nodeColors = {};
-    if(d.nodeColors && typeof d.nodeColors === 'object'){ Object.keys(d.nodeColors).forEach(function(k){ var c = d.nodeColors[k]; if(typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) state.nodeColors[k] = c; }); }
     state.gutW = +d.gutW > 0 ? +d.gutW : 0; state.msRowH = +d.msRowH > 0 ? +d.msRowH : 0; state.cmRowH = +d.cmRowH > 0 ? +d.cmRowH : 0;
     if(typeof d.logoLeft === 'string') state.logoLeft = d.logoLeft;
     if(typeof d.logoRight === 'string') state.logoRight = d.logoRight;
@@ -822,26 +814,10 @@ function renderNodes(){
       + '<span class="seq">' + (i+1) + '</span>'
       + '<span class="nname" title="' + esc(label) + '">' + esc(abbr(name)) + '</span>'
       + '<input type="text" class="date" placeholder="YYYY-MM-DD" inputmode="numeric" data-node="' + esc(name) + '" value="' + esc(v) + '">'
-      + '<input type="color" class="ncolor" data-node="' + esc(name) + '" value="' + esc(nodeColor(name) || msColor()) + '" title="' + esc(tr('nodeColorTitle')) + '">'
-      + (nodeColor(name) ? '<button class="nreset" data-node="' + esc(name) + '" title="' + esc(tr('nodeColorTitle')) + '">×</button>' : '')
       + (n.custom ? '<button class="del" data-cnode="' + esc(name) + '">' + tr('delTask') + '</button>' : '')
       + '</div>';
   });
   list.innerHTML = html || '<p class="hint">' + tr('hintNoNodes') + '</p>';
-  list.querySelectorAll('.ncolor').forEach(function(inp){
-    inp.addEventListener('input', function(){
-      if(!state.nodeColors) state.nodeColors = {};
-      state.nodeColors[this.dataset.node] = this.value;
-      save(); renderChart();
-    });
-    inp.addEventListener('change', function(){ renderNodes(); });
-  });
-  list.querySelectorAll('.nreset').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      if(state.nodeColors) delete state.nodeColors[this.dataset.node];
-      save(); renderNodes(); renderChart();
-    });
-  });
   var inputs = list.querySelectorAll('.date');
   for(var k = 0; k < inputs.length; k++){
     inputs[k].addEventListener('change', function(){
@@ -1036,8 +1012,6 @@ function renderCustomMs(){
     var dates = (l.dates || []).map(function(x, j){
       return '<span class="cm-date" data-i="' + i + '" data-j="' + j + '"><input type="text" class="cmnd" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmName(x)) + '" placeholder="' + esc(tr('cmDateNamePh')) + '">'
         + '<input type="text" class="cmd date" placeholder="YYYY-MM-DD" inputmode="numeric" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmDate(x)) + '">'
-        + '<input type="color" class="cmc" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmColor(x) || (l.cust ? msColor() : '#4ade80')) + '" title="' + esc(tr('nodeColorTitle')) + '">'
-        + (cmColor(x) ? '<button class="cmcr" data-i="' + i + '" data-j="' + j + '" title="' + esc(tr('nodeColorTitle')) + '">↺</button>' : '')
         + '<button class="cmx" data-i="' + i + '" data-j="' + j + '">×</button></span>';
     }).join('');
     return '<div class="cm-lane' + (l.collapsed ? ' collapsed' : '') + '" data-i="' + i + '"><div class="cm-head">'
@@ -1093,25 +1067,6 @@ function renderCustomMs(){
       if(typeof it !== 'object' || !it){ it = cmItem(); arr[j] = it; }
       it.n = this.value;
       save(); renderChart();
-    });
-  }
-  var cinputs = list.querySelectorAll('.cmc');
-  for(var bc = 0; bc < cinputs.length; bc++){
-    cinputs[bc].addEventListener('input', function(){
-      var arr = state.customMs[+this.dataset.i].dates, j = +this.dataset.j;
-      var it = arr[j];
-      if(typeof it !== 'object' || !it){ it = cmItem(cmDate(it) || '', cmName(it) || ''); arr[j] = it; }
-      it.c = this.value;
-      save(); renderChart();
-    });
-    cinputs[bc].addEventListener('change', function(){ renderCustomMs(); });
-  }
-  var crbtns = list.querySelectorAll('.cmcr');
-  for(var br = 0; br < crbtns.length; br++){
-    crbtns[br].addEventListener('click', function(){
-      var it = state.customMs[+this.dataset.i].dates[+this.dataset.j];
-      if(it && typeof it === 'object') delete it.c;
-      save(); renderCustomMs(); renderChart();
     });
   }
   var xbtns = list.querySelectorAll('.cmx');
@@ -1464,7 +1419,7 @@ function _renderChart(_padR, _minAng){
   var cmLanes = (state.customMs || []).map(function(l, li){
     var ds = (l.dates || []).map(function(x){
       var d = parseD(cmDate(x));
-      return d ? { d:d, n:cmName(x), c:cmColor(x) || null } : null;
+      return d ? { d:d, n:cmName(x) } : null;
     }).filter(function(x){ return !!x; });
     ds.sort(function(a,b){ return a.d - b.d; });
     return { name:l.name || '', dates:ds, cust:!!l.cust, bg:!!l.cust && !l.noBg, src:li, h:+l.h > 0 ? Math.round(Math.max(40, Math.min(300, +l.h))) : 0 };
@@ -1653,9 +1608,8 @@ function _renderChart(_padR, _minAng){
   ms.forEach(function(m, idx){
     var cx = X(m.d), r = 7;
     var done = m.d && m.d <= _todayMs;
-    var nc = nodeColor(m.name);
-    var fill = m.bad ? '#7f1d1d' : (nc || (done ? '#16a34a' : msColor()));
-    var stroke = m.bad ? '#450a0a' : (nc ? shadeOf(nc) : (done ? '#14532d' : msStroke()));
+    var fill = m.bad ? '#7f1d1d' : (done ? '#16a34a' : msColor());
+    var stroke = m.bad ? '#450a0a' : (done ? '#14532d' : msStroke());
     var label = m.alias ? m.name + '（' + m.alias + '）' : m.name;
     var lx = (cx + 2) + (msLabelDx[idx]||0), ly = msCY - 12;
     /* 右端放不下时，这个名字单独变陡；仍放不下才截断（不伸出图表右边） */
@@ -1692,8 +1646,8 @@ function _renderChart(_padR, _minAng){
     l.dates.forEach(function(it, j){
       var d = it.d, cx = X(d);
       var iDone = d && d <= _todayMs;
-      var iFill = it.c || (iDone ? laneDoneFill : dFill);
-      var iStroke = it.c ? shadeOf(it.c) : (iDone ? laneDoneStroke : dStroke);
+      var iFill = iDone ? laneDoneFill : dFill;
+      var iStroke = iDone ? laneDoneStroke : dStroke;
       var ddx = (dDx[j]||0), dy = cy-13;
       var ndx = it.n ? (nDx[ni++]||0) : 0, ny = cy + Math.min(24, Math.max(19, l.hh/2 - 2));
       s += '<g data-clane="' + i + '" data-cj="' + j + '"><title>' + esc((l.name ? l.name + '\n' : '') + (it.n ? it.n + '\n' : '') + fmtD(d)) + '</title>'
@@ -2024,7 +1978,7 @@ function closePreview(){
 function exportJSON(){
   var data = { app:'gantt-tool', v:1, oem:state.oem, projectName:state.projectName,
     dates:state.dates, excluded:state.excluded, recTasks:state.recTasks,
-    tasks:state.tasks, customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(), nodeColors:state.nodeColors || {},
+    tasks:state.tasks, customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(),
     gutW:state.gutW || 0, msRowH:state.msRowH || 0, cmRowH:state.cmRowH || 0,
     logoLeft:state.logoLeft || '', logoRight:state.logoRight || '',
     creatorName:$('creatorName') ? $('creatorName').value : '',
@@ -2050,8 +2004,6 @@ function importJSON(file){
       state.showPhase = d.showPhase !== false;
       state.showMs = d.showMs !== false;
       state.msColor = (typeof d.msColor === 'string' && /^#[0-9a-f]{6}$/i.test(d.msColor)) ? d.msColor : '#dc2626';
-      state.nodeColors = {};
-      if(d.nodeColors && typeof d.nodeColors === 'object'){ Object.keys(d.nodeColors).forEach(function(k){ var c = d.nodeColors[k]; if(typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) state.nodeColors[k] = c; }); }
       state.gutW = +d.gutW > 0 ? +d.gutW : 0; state.msRowH = +d.msRowH > 0 ? +d.msRowH : 0; state.cmRowH = +d.cmRowH > 0 ? +d.cmRowH : 0;
       if(window.syncSizeInputs) syncSizeInputs();
       state.logoLeft = (typeof d.logoLeft === 'string') ? d.logoLeft : '';
