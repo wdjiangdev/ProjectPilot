@@ -436,7 +436,7 @@ html[data-theme=dark] #chart rect[fill="#dbeafe"]{fill:#1e3350}html[data-theme=d
   </aside>
   <main>
     <div class="legend">
-      <span><label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="ckMs" checked style="accent-color:#dc2626;margin:0"><span class="dot" style="background:#dc2626;transform:rotate(45deg)"></span><span data-i18n="legendMs">里程碑</span></label></span>
+      <span><label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="ckMs" checked style="accent-color:#dc2626;margin:0"><span class="dot" id="msDot" style="background:#dc2626;transform:rotate(45deg)"></span><span data-i18n="legendMs">里程碑</span></label> <label style="display:inline-flex;align-items:center;gap:4px;margin-left:6px"><span data-i18n="msColorLbl">里程碑颜色</span><input type="color" id="msColorIn" value="#dc2626" style="width:30px;height:20px;padding:0;border:1px solid #d1d5db;border-radius:4px;cursor:pointer"></label></span>
       <span><label style="cursor:pointer;display:inline-flex;align-items:center;gap:5px"><input type="checkbox" id="ckPhase" checked style="accent-color:#60a5fa;margin:0"><span class="dot" style="background:#bfdbfe;border:1px solid #60a5fa"></span><span data-i18n="legendPhase">阶段区间</span></label></span>
       <span><span class="dot" style="background:#60a5fa"></span><span data-i18n="legendRec">推荐任务</span></span>
       <span><span class="dot" style="background:#14b8a6"></span><span data-i18n="legendCustom">自定义任务</span></span>
@@ -539,7 +539,7 @@ zh: {
   toastNeedGenStart:'请先选择开始日期',
   btnSelAll:'全选', btnDeselAll:'取消全选', cmDateNamePh:'名称（如 T0）',
   startDate:'开始日期', endDate:'结束日期',
-  legendMs:'里程碑', szGut:'左列宽', szMs:'里程碑行高', szCm:'节点排高', rzCmTip:'拖动调整这一排的高度（双击恢复默认）', szAuto:'自动', rzGutTip:'拖动调整左列宽度', rzMsTip:'拖动调整里程碑行高度', legendPhase:'阶段区间', legendRec:'推荐任务', legendCustom:'自定义任务', legendTasks:'任务',
+  legendMs:'里程碑', msColorLbl:'里程碑颜色', szGut:'左列宽', szMs:'里程碑行高', szCm:'节点排高', rzCmTip:'拖动调整这一排的高度（双击恢复默认）', szAuto:'自动', rzGutTip:'拖动调整左列宽度', rzMsTip:'拖动调整里程碑行高度', legendPhase:'阶段区间', legendRec:'推荐任务', legendCustom:'自定义任务', legendTasks:'任务',
   today:'今天', warnInvert:'深红色节点 = 日期倒置',
   emptyHint:'请先选择主机厂，并在左侧填写各客户节点的日期，甘特图将自动生成。<br>也可以点「载入示例日期」先看效果。',
   hintNoPhase:'该主机厂暂无可锚定的阶段', hintNoTasks:'暂无自定义任务，可在下方添加', hintNoNodes:'请先选择主机厂',
@@ -572,7 +572,7 @@ en: {
   toastNeedGenStart:'Please pick a start date first',
   btnSelAll:'Select All', btnDeselAll:'Deselect All', cmDateNamePh:'Name (e.g. T0)',
   startDate:'Start Date', endDate:'End Date',
-  legendMs:'Milestone', szGut:'Label width', szMs:'Milestone row', szCm:'Lane height', rzCmTip:'Drag to resize this lane (double-click to reset)', szAuto:'Auto', rzGutTip:'Drag to resize label column', rzMsTip:'Drag to resize milestone row', legendPhase:'Phase', legendRec:'Recommended', legendCustom:'Custom', legendTasks:'Tasks',
+  legendMs:'Milestone', msColorLbl:'Milestone color', szGut:'Label width', szMs:'Milestone row', szCm:'Lane height', rzCmTip:'Drag to resize this lane (double-click to reset)', szAuto:'Auto', rzGutTip:'Drag to resize label column', rzMsTip:'Drag to resize milestone row', legendPhase:'Phase', legendRec:'Recommended', legendCustom:'Custom', legendTasks:'Tasks',
   today:'Today', warnInvert:'Dark red milestone = inverted dates',
   emptyHint:'Please select an OEM and fill in the milestone dates on the left; the Gantt chart generates automatically.<br>You can also click "Load sample dates" for a preview.',
   hintNoPhase:'No mappable phases for this OEM', hintNoTasks:'No custom tasks yet — add below', hintNoNodes:'Please select an OEM first',
@@ -605,7 +605,7 @@ de: {
   toastNeedGenStart:'Bitte zuerst ein Startdatum wählen',
   btnSelAll:'Alle wählen', btnDeselAll:'Alle abwählen', cmDateNamePh:'Name (z. B. T0)',
   startDate:'Startdatum', endDate:'Enddatum',
-  legendMs:'Meilenstein', szGut:'Spaltenbreite', szMs:'Meilensteinzeile', szCm:'Spurhöhe', rzCmTip:'Ziehen, um die Höhe dieser Spur zu ändern (Doppelklick = zurücksetzen)', szAuto:'Auto', rzGutTip:'Ziehen, um die Spaltenbreite zu ändern', rzMsTip:'Ziehen, um die Zeilenhöhe zu ändern', legendPhase:'Phase', legendRec:'Empfohlen', legendCustom:'Eigene', legendTasks:'Aufgaben',
+  legendMs:'Meilenstein', msColorLbl:'Meilensteinfarbe', szGut:'Spaltenbreite', szMs:'Meilensteinzeile', szCm:'Spurhöhe', rzCmTip:'Ziehen, um die Höhe dieser Spur zu ändern (Doppelklick = zurücksetzen)', szAuto:'Auto', rzGutTip:'Ziehen, um die Spaltenbreite zu ändern', rzMsTip:'Ziehen, um die Zeilenhöhe zu ändern', legendPhase:'Phase', legendRec:'Empfohlen', legendCustom:'Eigene', legendTasks:'Aufgaben',
   today:'Heute', warnInvert:'Dunkelroter Meilenstein = verdrehte Daten',
   emptyHint:'Bitte einen OEM wählen und links die Meilensteintermine eintragen; das Gantt-Diagramm wird automatisch erzeugt.<br>Auch „Beispieldaten laden" zeigt eine Vorschau.',
   hintNoPhase:'Für diesen OEM keine zuordenbaren Phasen', hintNoTasks:'Noch keine eigenen Aufgaben – unten hinzufügen', hintNoNodes:'Bitte zuerst einen OEM wählen',
@@ -691,13 +691,16 @@ function buildOemOptions(){
   sel.value = state.oem || '';
 }
 
-var state = { oem:'', projectName:'', dates:{}, tasks:[], excluded:{}, recTasks:{}, customMs:[], addNodes:{}, showPhase:true, showMs:true, gutW:0, msRowH:0, cmRowH:0, logoLeft:'', logoRight:'' };
+var state = { oem:'', projectName:'', dates:{}, tasks:[], excluded:{}, recTasks:{}, customMs:[], addNodes:{}, showPhase:true, showMs:true, msColor:'#dc2626', gutW:0, msRowH:0, cmRowH:0, logoLeft:'', logoRight:'' };
 var LS_KEY = 'gantt-tool-v1';
+function msColor(){ return /^#[0-9a-f]{6}$/i.test(state.msColor || '') ? state.msColor : '#dc2626'; }
+function msStroke(){ var n = parseInt(msColor().slice(1), 16), r = Math.max(0, (n >> 16) - 60), g = Math.max(0, ((n >> 8) & 255) - 60), b = Math.max(0, (n & 255) - 60); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+function syncMsColorUI(){ var c = msColor(), inp = $('msColorIn'); if(inp) inp.value = c; var dot = $('msDot'); if(dot) dot.style.background = c; var ck = $('ckMs'); if(ck) ck.style.accentColor = c; }
 function save(){
   try{
     var data = { oem:state.oem, projectName:state.projectName, dates:state.dates,
       excluded:state.excluded, recTasks:state.recTasks, tasks:state.tasks,
-      customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false,
+      customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(),
       gutW:state.gutW || 0, msRowH:state.msRowH || 0, cmRowH:state.cmRowH || 0,
       logoLeft:state.logoLeft || '', logoRight:state.logoRight || '',
       creatorName:$('creatorName') ? $('creatorName').value : '',
@@ -737,6 +740,7 @@ function load(){
     if(d.addNodes && typeof d.addNodes === 'object') state.addNodes = d.addNodes;
     if(typeof d.showPhase === 'boolean') state.showPhase = d.showPhase;
     if(typeof d.showMs === 'boolean') state.showMs = d.showMs;
+    if(typeof d.msColor === 'string' && /^#[0-9a-f]{6}$/i.test(d.msColor)) state.msColor = d.msColor;
     state.gutW = +d.gutW > 0 ? +d.gutW : 0; state.msRowH = +d.msRowH > 0 ? +d.msRowH : 0; state.cmRowH = +d.cmRowH > 0 ? +d.cmRowH : 0;
     if(typeof d.logoLeft === 'string') state.logoLeft = d.logoLeft;
     if(typeof d.logoRight === 'string') state.logoRight = d.logoRight;
@@ -1600,8 +1604,8 @@ function _renderChart(_padR, _minAng){
   });
   ms.forEach(function(m, idx){
     var cx = X(m.d), r = 7;
-    var fill = m.bad ? '#7f1d1d' : '#dc2626';
-    var stroke = m.bad ? '#450a0a' : '#991b1b';
+    var fill = m.bad ? '#7f1d1d' : msColor();
+    var stroke = m.bad ? '#450a0a' : msStroke();
     var label = m.alias ? m.name + '（' + m.alias + '）' : m.name;
     var lx = (cx + 2) + (msLabelDx[idx]||0), ly = msCY - 12;
     /* 右端放不下时，这个名字单独变陡；仍放不下才截断（不伸出图表右边） */
@@ -1626,7 +1630,7 @@ function _renderChart(_padR, _minAng){
     if(l.cust){
       if(l.dates.length > 1) s += '<line x1="' + X(l.dates[0].d).toFixed(1) + '" y1="' + cy + '" x2="' + X(l.dates[l.dates.length-1].d).toFixed(1) + '" y2="' + cy + '" stroke="#fcd34d" stroke-width="3"/>';
     } else s += '<line x1="' + GUT + '" y1="' + cy + '" x2="' + W + '" y2="' + cy + '" stroke="#e5e7eb"/>';
-    var dFill = l.cust ? '#dc2626' : '#4ade80', dStroke = l.cust ? '#991b1b' : '#16a34a', rr = l.cust ? 7 : r;
+    var dFill = l.cust ? msColor() : '#4ade80', dStroke = l.cust ? msStroke() : '#16a34a', rr = l.cust ? 7 : r;
     var dItems = [], nItems = [];
     l.dates.forEach(function(it){
       var d = it.d, cx = X(d);
@@ -1778,7 +1782,7 @@ function drawExportLegend(ctx, w, y0){
   var items = [];
   /* 里程碑 / Phase 只在显示时才出现在图例中 */
   if(state.showMs !== false){
-    items.push({c:'#dc2626', t:tr('legendMs'), diamond:true});
+    items.push({c:msColor(), t:tr('legendMs'), diamond:true});
   }
   if(state.showPhase !== false){
     items.push({c:'#bfdbfe', t:tr('legendPhase')});
@@ -1963,7 +1967,7 @@ function closePreview(){
 function exportJSON(){
   var data = { app:'gantt-tool', v:1, oem:state.oem, projectName:state.projectName,
     dates:state.dates, excluded:state.excluded, recTasks:state.recTasks,
-    tasks:state.tasks, customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false,
+    tasks:state.tasks, customMs:state.customMs, addNodes:state.addNodes || {}, showPhase:state.showPhase !== false, showMs:state.showMs !== false, msColor:msColor(),
     gutW:state.gutW || 0, msRowH:state.msRowH || 0, cmRowH:state.cmRowH || 0,
     logoLeft:state.logoLeft || '', logoRight:state.logoRight || '',
     creatorName:$('creatorName') ? $('creatorName').value : '',
@@ -1988,6 +1992,7 @@ function importJSON(file){
       state.addNodes = (d.addNodes && typeof d.addNodes === 'object') ? d.addNodes : {};
       state.showPhase = d.showPhase !== false;
       state.showMs = d.showMs !== false;
+      state.msColor = (typeof d.msColor === 'string' && /^#[0-9a-f]{6}$/i.test(d.msColor)) ? d.msColor : '#dc2626';
       state.gutW = +d.gutW > 0 ? +d.gutW : 0; state.msRowH = +d.msRowH > 0 ? +d.msRowH : 0; state.cmRowH = +d.cmRowH > 0 ? +d.cmRowH : 0;
       if(window.syncSizeInputs) syncSizeInputs();
       state.logoLeft = (typeof d.logoLeft === 'string') ? d.logoLeft : '';
@@ -2018,6 +2023,7 @@ function importJSON(file){
       $('projectName').value = state.projectName;
       $('ckPhase').checked = state.showPhase;
       $('ckMs').checked = state.showMs;
+      syncMsColorUI();
       save(); renderAll();
       toast(tr('toastJSONOk'));
     }catch(e){ toast(tr('toastJSONBad')); }
@@ -2111,6 +2117,7 @@ function init(){
   $('projectName').value = state.projectName || '';
   $('ckPhase').checked = state.showPhase !== false;
   $('ckMs').checked = state.showMs !== false;
+  syncMsColorUI();
   if(state._ui){
     if(typeof state._ui.creatorName === 'string') $('creatorName').value = state._ui.creatorName;
     $('ckShowCreator').checked = !!state._ui.ckShowCreator;
@@ -2132,6 +2139,11 @@ function init(){
   });
   $('ckMs').addEventListener('change', function(){
     state.showMs = this.checked;
+    save(); renderChart();
+  });
+  $('msColorIn').addEventListener('input', function(){
+    state.msColor = this.value;
+    syncMsColorUI();
     save(); renderChart();
   });
   /* 左列宽 / 里程碑行高：输入数值或在图上拖动；留空或「自动」= 自适应 */
