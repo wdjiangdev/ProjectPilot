@@ -2405,6 +2405,8 @@ function tsFont(t, sz, defBold, fixedSize){ var e = tsEff(t), b = e.b == null ? 
   return (e.i ? "italic " : "") + (b ? "700 " : "") + s + "px " + fam; }
 function tsCol(t, def){ return tsEff(t).c || def; }
 function tColor(t){ return t.color || CC()[t.type === "milestone" ? "ms" : t.type === "group" ? "sum" : "task"]; }
+function msDone(t){ if(!t || t.type !== "milestone") return false; var s = parseD(t.start); return !!s && s <= statusDate(); }
+function tColorMs(t){ return (t && t.type === "milestone" && !t.color && msDone(t)) ? "#16a34a" : tColor(t); }
 var COLORS = ["#2563eb","#16a34a","#9333ea","#ea580c","#0891b2","#dc2626","#4f46e5","#0d9488"];
 var state = { tasks:[], seq:1, view:"fit", collapsed:{}, planOem:"", showPhase:true, showCrit:false, baseline:null, showBaseline:false, resWarn:true, colVis:{}, colW:{}, colDefV4:true, colModeOff:true, colDurOn:true };
 /* 列模型：ID 与任务名称为冻结固定列（常显不可隐藏），其余列可显隐、可拖拽调宽 */
@@ -3539,7 +3541,7 @@ function renderTable(){
     var warnHtml = warn ? '<span class="dl-warn" title="' + esc(tr("deadlineWarn")) + '">⚠</span>' : "";
     var nm = t.type === "group"
       ? '<span class="g-tog">' + (state.collapsed[t.id] ? "▶" : "▼") + '</span> <span class="nm-t">' + esc(t.name) + "</span>"
-      : t.type === "milestone" ? '<span class="ms-diamond" style="color:' + tColor(t) + '">◆</span>&nbsp;<span class="nm-t">' + esc(t.name) + "</span>" + warnHtml : '<span class="nm-t" title="' + esc(t.name) + '">' + esc(t.name) + "</span>" + warnHtml;
+      : t.type === "milestone" ? '<span class="ms-diamond" style="color:' + tColorMs(t) + '">◆</span>&nbsp;<span class="nm-t">' + esc(t.name) + "</span>" + warnHtml : '<span class="nm-t" title="' + esc(t.name) + '">' + esc(t.name) + "</span>" + warnHtml;
     if(t.type !== "group" && t.manual) nm += '<span class="manual-badge" title="' + esc(tr("manualSched")) + '">📌</span>';
     var ow = esc(t.owner || "");
     if(t.type !== "group" && resWarnMap[t.id]) ow += '<span class="ow-warn" title="' + esc(tr("resWarnTip")) + '">⚠️</span>';
@@ -3883,7 +3885,7 @@ function renderGantt(){
     var tip = esc(t.name) + (late ? " ⚠ " + tr("deadlineWarn") : "");
     if(t.type === "milestone"){
       var mx = barGeom(t, function(d){ return X(d, min); }, PX_DAY).c - 8;
-      html += '<div class="g-ms' + (crit ? " crit" : "") + '" data-id="' + t.id + '" style="left:' + mx + 'px;top:' + (y + 9) + 'px;background:' + tColor(t) + '" title="' + tip + '"></div>';
+      html += '<div class="g-ms' + (crit ? " crit" : "") + '" data-id="' + t.id + '" style="left:' + mx + 'px;top:' + (y + 9) + 'px;background:' + tColorMs(t) + '" title="' + tip + '"></div>';
       var mlt = barLblMode() === "name" ? t.name : barDateText(t);
       if(mlt) html += '<div class="g-side" data-tid="' + t.id + '" style="left:' + (mx + 22) + 'px;top:' + y + 'px">' + esc(mlt) + "</div>";
     } else {
@@ -4790,7 +4792,7 @@ function drawMspExport(cb, plan, imgL){
       nameLbl(t.name, bx - 6, cy, lf, bx2 + 6, lc);
     } else if(t.type === "milestone"){
       var mx = X(sp.s);
-      ctx.save(); ctx.translate(mx, cy); ctx.rotate(Math.PI / 4); ctx.fillStyle = tColor(t); ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore(); /* 里程碑菱形颜色跟随 tColor(t)（可在编辑框/图表颜色里改） */
+      ctx.save(); ctx.translate(mx, cy); ctx.rotate(Math.PI / 4); ctx.fillStyle = tColorMs(t); ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore(); /* 里程碑菱形颜色跟随 tColor(t)（可在编辑框/图表颜色里改） */
       var dt = fmtD(sp.s); ctx.font = expFont(10, true); var dw = ctx.measureText(dt).width;
       nameLbl(t.name, mx - 9, cy, lf, mx + 9 + dw + 8, lc);
       txt(dt, mx + 9, cy, expFont(10, true), "#111", "left");
@@ -7108,7 +7110,7 @@ function v4ExpPlan(){
     var td = stDate(); if(td >= mn && td <= mx) h += '<div class="tl-today" style="left:' + X(td) + 'px"></div>';
     var lane = 0;
     tl.forEach(function(t){ var a = parseD(t.start), b = parseD(taskEnd(t));
-      if(t.type === "milestone"){ h += '<div class="tl-ms" style="left:' + (X(a) - 6) + 'px;background:' + tColor(t) + '" title="' + esc(t.name) + '"></div><div class="tl-msl" style="left:' + X(a) + 'px">' + esc(t.name) + " " + fmtD(a).slice(5) + "</div>"; }
+      if(t.type === "milestone"){ h += '<div class="tl-ms" style="left:' + (X(a) - 6) + 'px;background:' + tColorMs(t) + '" title="' + esc(t.name) + '"></div><div class="tl-msl" style="left:' + X(a) + 'px">' + esc(t.name) + " " + fmtD(a).slice(5) + "</div>"; }
       else { var x1 = X(a), x2 = X(addDays(b, 1)); h += '<div class="tl-t" style="left:' + x1 + 'px;width:' + Math.max(x2 - x1, 3) + 'px;top:' + (30 + (lane++ % 2) * 15) + 'px;background:' + tColor(t) + '" title="' + esc(t.name) + '"><span>' + esc(t.name) + "</span></div>"; }
     });
     if(!tl.length) h += '<div class="tl-empty">' + L("tlEmpty") + "</div>";
