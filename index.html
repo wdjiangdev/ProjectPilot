@@ -3539,7 +3539,7 @@ function renderTable(){
     var warnHtml = warn ? '<span class="dl-warn" title="' + esc(tr("deadlineWarn")) + '">⚠</span>' : "";
     var nm = t.type === "group"
       ? '<span class="g-tog">' + (state.collapsed[t.id] ? "▶" : "▼") + '</span> <span class="nm-t">' + esc(t.name) + "</span>"
-      : t.type === "milestone" ? '<span class="ms-diamond">◆</span>&nbsp;<span class="nm-t">' + esc(t.name) + "</span>" + warnHtml : '<span class="nm-t" title="' + esc(t.name) + '">' + esc(t.name) + "</span>" + warnHtml;
+      : t.type === "milestone" ? '<span class="ms-diamond" style="color:' + tColor(t) + '">◆</span>&nbsp;<span class="nm-t">' + esc(t.name) + "</span>" + warnHtml : '<span class="nm-t" title="' + esc(t.name) + '">' + esc(t.name) + "</span>" + warnHtml;
     if(t.type !== "group" && t.manual) nm += '<span class="manual-badge" title="' + esc(tr("manualSched")) + '">📌</span>';
     var ow = esc(t.owner || "");
     if(t.type !== "group" && resWarnMap[t.id]) ow += '<span class="ow-warn" title="' + esc(tr("resWarnTip")) + '">⚠️</span>';
@@ -4790,7 +4790,7 @@ function drawMspExport(cb, plan, imgL){
       nameLbl(t.name, bx - 6, cy, lf, bx2 + 6, lc);
     } else if(t.type === "milestone"){
       var mx = X(sp.s);
-      ctx.save(); ctx.translate(mx, cy); ctx.rotate(Math.PI / 4); ctx.fillStyle = tColor(t); ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore(); /* 与图例一致：里程碑统一红色 */
+      ctx.save(); ctx.translate(mx, cy); ctx.rotate(Math.PI / 4); ctx.fillStyle = tColor(t); ctx.fillRect(-4.5, -4.5, 9, 9); ctx.restore(); /* 里程碑菱形颜色跟随 tColor(t)（可在编辑框/图表颜色里改） */
       var dt = fmtD(sp.s); ctx.font = expFont(10, true); var dw = ctx.measureText(dt).width;
       nameLbl(t.name, mx - 9, cy, lf, mx + 9 + dw + 8, lc);
       txt(dt, mx + 9, cy, expFont(10, true), "#111", "left");
@@ -5057,7 +5057,7 @@ function planWanted(p){
   nodeNames.forEach(function(nm){
     if(p.excluded && p.excluded[nm]) return;
     if(!p.dates[nm] || !parseD(p.dates[nm])) return;
-    out.push({ key:"ms:" + nm, grp:"grp:ms", gname:tr("planGroupMs"), name:nm, type:"milestone", start:fmtD(parseD(p.dates[nm])), dur:0, color:"#dc2626" });
+    out.push({ key:"ms:" + nm, grp:"grp:ms", gname:tr("planGroupMs"), name:nm, type:"milestone", start:fmtD(parseD(p.dates[nm])), dur:0, color:/^#[0-9a-f]{6}$/i.test(p.msColor || "") ? p.msColor : "#dc2626" });
   });
   var sys = (typeof OEM_PHASE_SYS !== "undefined" && OEM_PHASE_SYS[p.oem]) || "apqp";
   var phases = (typeof OEM_PHASES !== "undefined" && OEM_PHASES[p.oem]) || {};
