@@ -5061,7 +5061,7 @@ function planWanted(p){
   nodeNames.forEach(function(nm){
     if(p.excluded && p.excluded[nm]) return;
     if(!p.dates[nm] || !parseD(p.dates[nm])) return;
-    out.push({ key:"ms:" + nm, grp:"grp:ms", gname:tr("planGroupMs"), name:nm, type:"milestone", start:fmtD(parseD(p.dates[nm])), dur:0, color:/^#[0-9a-f]{6}$/i.test(p.msColor || "") ? p.msColor : "#dc2626" });
+    out.push({ key:"ms:" + nm, grp:"grp:ms", gname:tr("planGroupMs"), name:nm, type:"milestone", start:fmtD(parseD(p.dates[nm])), dur:0, color:(p.nodeColors && /^#[0-9a-f]{6}$/i.test(p.nodeColors[nm] || "")) ? p.nodeColors[nm] : (/^#[0-9a-f]{6}$/i.test(p.msColor || "") ? p.msColor : "#dc2626") });
   });
   var sys = (typeof OEM_PHASE_SYS !== "undefined" && OEM_PHASE_SYS[p.oem]) || "apqp";
   var phases = (typeof OEM_PHASES !== "undefined" && OEM_PHASES[p.oem]) || {};
