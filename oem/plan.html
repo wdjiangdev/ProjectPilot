@@ -102,6 +102,8 @@ aside select,aside input.date,aside input[type=text]{font-size:13px;padding:6px 
 .nname{flex:1;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .node-row input.date{width:126px;flex-shrink:0;font-size:12px;padding:4px 6px}
 .node-row input.ncolor{width:26px;height:22px;padding:0;border:none;background:none;cursor:pointer;flex-shrink:0}
+.cm-date input.cmc{width:24px;height:20px;padding:0;border:none;background:none;cursor:pointer;vertical-align:middle}
+.cm-date .cmcr{border:none;background:none;color:var(--tx3,#9ca3af);cursor:pointer;font-size:12px;padding:0 1px;vertical-align:middle}
 .node-row .nreset{border:none;background:none;color:var(--tx3,#9ca3af);cursor:pointer;font-size:13px;padding:0 2px;flex-shrink:0}
 .node-row.off{opacity:.45}
 #nodeForm{margin-top:8px}#btnAddNode{width:100%}
@@ -520,6 +522,7 @@ function addMonths(d,n){
 /* 自定义节点日期项：{d:'yyyy-mm-dd', n:'名称'}（兼容旧的字符串形式） */
 function cmDate(x){ return typeof x === 'string' ? x : ((x && x.d) || ''); }
 function cmName(x){ return (x && typeof x === 'object' && x.n) || ''; }
+function cmColor(x){ return (x && typeof x === 'object' && typeof x.c === 'string' && /^#[0-9a-f]{6}$/i.test(x.c)) ? x.c : ''; }
 function cmItem(d, n){ return { d:d || '', n:n || '' }; }
 function trunc(s,n){ s = String(s); return s.length > n ? s.slice(0,n-1) + '…' : s; }
 function abbr(s){ return String(s).replace(/\s*[\(（][^()（）]*[\)）]$/, ''); }
@@ -1033,6 +1036,8 @@ function renderCustomMs(){
     var dates = (l.dates || []).map(function(x, j){
       return '<span class="cm-date" data-i="' + i + '" data-j="' + j + '"><input type="text" class="cmnd" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmName(x)) + '" placeholder="' + esc(tr('cmDateNamePh')) + '">'
         + '<input type="text" class="cmd date" placeholder="YYYY-MM-DD" inputmode="numeric" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmDate(x)) + '">'
+        + '<input type="color" class="cmc" data-i="' + i + '" data-j="' + j + '" value="' + esc(cmColor(x) || (l.cust ? msColor() : '#4ade80')) + '" title="' + esc(tr('nodeColorTitle')) + '">'
+        + (cmColor(x) ? '<button class="cmcr" data-i="' + i + '" data-j="' + j + '" title="' + esc(tr('nodeColorTitle')) + '">↺</button>' : '')
         + '<button class="cmx" data-i="' + i + '" data-j="' + j + '">×</button></span>';
     }).join('');
     return '<div class="cm-lane' + (l.collapsed ? ' collapsed' : '') + '" data-i="' + i + '"><div class="cm-head">'
@@ -1088,6 +1093,25 @@ function renderCustomMs(){
       if(typeof it !== 'object' || !it){ it = cmItem(); arr[j] = it; }
       it.n = this.value;
       save(); renderChart();
+    });
+  }
+  var cinputs = list.querySelectorAll('.cmc');
+  for(var bc = 0; bc < cinputs.length; bc++){
+    cinputs[bc].addEventListener('input', function(){
+      var arr = state.customMs[+this.dataset.i].dates, j = +this.dataset.j;
+      var it = arr[j];
+      if(typeof it !== 'object' || !it){ it = cmItem(cmDate(it) || '', cmName(it) || ''); arr[j] = it; }
+      it.c = this.value;
+      save(); renderChart();
+    });
+    cinputs[bc].addEventListener('change', function(){ renderCustomMs(); });
+  }
+  var crbtns = list.querySelectorAll('.cmcr');
+  for(var br = 0; br < crbtns.length; br++){
+    crbtns[br].addEventListener('click', function(){
+      var it = state.customMs[+this.dataset.i].dates[+this.dataset.j];
+      if(it && typeof it === 'object') delete it.c;
+      save(); renderCustomMs(); renderChart();
     });
   }
   var xbtns = list.querySelectorAll('.cmx');
@@ -1440,7 +1464,7 @@ function _renderChart(_padR, _minAng){
   var cmLanes = (state.customMs || []).map(function(l, li){
     var ds = (l.dates || []).map(function(x){
       var d = parseD(cmDate(x));
-      return d ? { d:d, n:cmName(x) } : null;
+      return d ? { d:d, n:cmName(x), c:cmColor(x) || null } : null;
     }).filter(function(x){ return !!x; });
     ds.sort(function(a,b){ return a.d - b.d; });
     return { name:l.name || '', dates:ds, cust:!!l.cust, bg:!!l.cust && !l.noBg, src:li, h:+l.h > 0 ? Math.round(Math.max(40, Math.min(300, +l.h))) : 0 };
@@ -1657,6 +1681,7 @@ function _renderChart(_padR, _minAng){
       if(l.dates.length > 1) s += '<line x1="' + X(l.dates[0].d).toFixed(1) + '" y1="' + cy + '" x2="' + X(l.dates[l.dates.length-1].d).toFixed(1) + '" y2="' + cy + '" stroke="#fcd34d" stroke-width="3"/>';
     } else s += '<line x1="' + GUT + '" y1="' + cy + '" x2="' + W + '" y2="' + cy + '" stroke="#e5e7eb"/>';
     var dFill = l.cust ? msColor() : '#4ade80', dStroke = l.cust ? msStroke() : '#16a34a', rr = l.cust ? 7 : r;
+    var laneDoneFill = '#16a34a', laneDoneStroke = '#14532d';
     var dItems = [], nItems = [];
     l.dates.forEach(function(it){
       var d = it.d, cx = X(d);
@@ -1666,11 +1691,14 @@ function _renderChart(_padR, _minAng){
     var dDx = deoverlapX(dItems), nDx = deoverlapX(nItems), ni = 0;
     l.dates.forEach(function(it, j){
       var d = it.d, cx = X(d);
+      var iDone = d && d <= _todayMs;
+      var iFill = it.c || (iDone ? laneDoneFill : dFill);
+      var iStroke = it.c ? shadeOf(it.c) : (iDone ? laneDoneStroke : dStroke);
       var ddx = (dDx[j]||0), dy = cy-13;
       var ndx = it.n ? (nDx[ni++]||0) : 0, ny = cy + Math.min(24, Math.max(19, l.hh/2 - 2));
       s += '<g data-clane="' + i + '" data-cj="' + j + '"><title>' + esc((l.name ? l.name + '\n' : '') + (it.n ? it.n + '\n' : '') + fmtD(d)) + '</title>'
         + '<rect x="' + (cx-rr).toFixed(1) + '" y="' + (cy-rr).toFixed(1) + '" width="' + (rr*2) + '" height="' + (rr*2)
-        + '" transform="rotate(45 ' + cx.toFixed(1) + ' ' + cy + ')" fill="' + dFill + '" stroke="' + dStroke + '" stroke-width="1.5"/>'
+        + '" transform="rotate(45 ' + cx.toFixed(1) + ' ' + cy + ')" fill="' + iFill + '" stroke="' + iStroke + '" stroke-width="1.5"/>'
         + ((Math.abs(ddx) > 40 ? '<line x1="' + (cx+ddx).toFixed(1) + '" y1="' + (dy+4) + '" x2="' + cx.toFixed(1) + '" y2="' + (cy-7) + '" stroke="#9ca3af" stroke-width="1"/>' : '') + '<text x="' + (cx+ddx).toFixed(1) + '" y="' + dy + '" text-anchor="middle" ' + (l.bg ? 'fill="#1f2937" font-size="10"' : 'class="mdate"') + '>' + (d.getMonth()+1) + '/' + d.getDate() + '</text>')
         + (it.n ? ((Math.abs(ndx) > 40 ? '<line x1="' + (cx+ndx).toFixed(1) + '" y1="' + (ny-9) + '" x2="' + cx.toFixed(1) + '" y2="' + (cy+7) + '" stroke="#9ca3af" stroke-width="1"/>' : '') + '<text x="' + (cx+ndx).toFixed(1) + '" y="' + ny + '" text-anchor="middle" class="mlabel">' + esc(it.n) + '</text>') : '')
         + '</g>';

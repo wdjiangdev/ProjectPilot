@@ -5087,7 +5087,7 @@ function planWanted(p){
     var rn = row.name || tr("planGroupSup");
     row.dates.forEach(function(it, i){
       if(!it || !it.d || !parseD(it.d)) return;
-      out.push({ key:"sup:" + rn + "|" + i, grp:"grp:sup:" + rn, gname:rn, name:it.n || rn, type:"milestone", start:fmtD(parseD(it.d)), dur:0, color:"#9333ea" });
+      out.push({ key:"sup:" + rn + "|" + i, grp:"grp:sup:" + rn, gname:rn, name:it.n || rn, type:"milestone", start:fmtD(parseD(it.d)), dur:0, color:(it.c && /^#[0-9a-f]{6}$/i.test(it.c)) ? it.c : "#9333ea" });
     });
   });
   (p.tasks || []).forEach(function(ct, i){
