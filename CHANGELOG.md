@@ -2,6 +2,7 @@
 
 ## English
 
+- 2026-11-30: Milestones are coloured by status: a milestone whose date has been reached (on the main page: on or before the status date) is shown in green, while upcoming ones keep the milestone colour — in the OEM plan chart and its export legend, and in the main page's task list, Gantt chart, timeline and exports. A milestone with its own explicitly set colour keeps that colour.
 - 2026-11-30: Milestone colour can now be changed manually: the OEM plan page has a milestone colour picker next to the legend (the customer-style lane diamonds follow it too), and customer milestones imported into the main Gantt page take the same colour; on the main page, the milestone diamonds in the task list now also follow the per-task and chart colour settings. The chosen colour is saved with the project, included in JSON export/import, and used in the PDF/JPG export legend.
 - 2026-11-25: OEM page: the template milestones in the Gantt chart are now optional, like the phase bands — the legend's Milestone entry is a checkbox (on by default); unticking it hides the whole milestone row (diamonds, labels and dates) and collapses its height, and the choice is saved with the project, kept in JSON export/import, and honoured in the PDF/JPG export legend.
 - 2026-11-20: New Agile page (Agile ↗ in the main header): Jira-style backlog with epics/stories/tasks/bugs, story points and priorities; sprint planning on working days (Chinese holidays respected) with capacity; Kanban board with drag-and-drop and WIP limits; burndown and velocity charts; JSON and Jira CSV import/export. Epics can be linked to a Gantt task and push their progress (done points ÷ total) back as % complete. Data is stored separately from the Gantt and OEM pages.
@@ -23,6 +24,7 @@
 
 ## 中文
 
+- 2026-11-30：里程碑按状态分色：日期已到的里程碑显示为绿色（主页按状态日期判定），未到的保持里程碑颜色；OEM 计划图与导出图例、主页的任务列表、甘特图、时间线与导出图均一致。已单独设过颜色的里程碑保持其自设颜色。
 - 2026-11-30：里程碑可手动改色：OEM 计划页图例旁新增里程碑颜色选择（客户样式排的菱形也跟随），导入主页甘特图时客户里程碑带入同一颜色；主页任务列表里的里程碑菱形也改为跟随任务/图表颜色设置。所选颜色随项目保存，JSON 导出/导入保留，PDF/JPG 导出图例也跟随。
 - 2026-11-25：OEM 页：甘特图里模板自带的里程碑改成可选项，跟阶段区间一样——图例里的「里程碑」改成勾选框（默认勾选）；取消勾选后整条里程碑行（菱形、名称、日期）隐藏并收起高度，选择随项目保存，JSON 导出/导入保留，PDF/JPG 导出图例里也不再出现。
 - 2026-11-20：新增敏捷页（主页面顶栏「Agile ↗」）：Jira 风格待办（史诗/故事/任务/缺陷、故事点、优先级）；按工作日（含中国节假日）规划冲刺并显示容量；看板拖动换状态、WIP 上限；燃尽图与速度图；JSON 与 Jira CSV 导入导出。史诗可关联甘特图任务，把进度（已完成点数 ÷ 总点数）回写成完成百分比。数据与甘特图、OEM 页分开保存
@@ -44,6 +46,7 @@
 
 ## Deutsch
 
+- 2026-11-30: Meilensteine werden nach Status eingefärbt: Ein Meilenstein, dessen Datum erreicht ist (auf der Hauptseite: bis zum Statusdatum), erscheint grün, kommende behalten die Meilensteinfarbe — im OEM-Plan samt Exportlegende sowie in Aufgabenliste, Gantt-Diagramm, Zeitleiste und Exporten der Hauptseite. Ein Meilenstein mit ausdrücklich gesetzter Farbe behält diese.
 - 2026-11-30: Die Meilensteinfarbe lässt sich jetzt manuell ändern: Auf der OEM-Planseite gibt es neben der Legende eine Farbauswahl für Meilensteine (die Rauten der Spuren im Kundenstil folgen ebenfalls), und in die Haupt-Ganttseite importierte Kundenmeilensteine übernehmen dieselbe Farbe; auch die Meilensteinrauten in der Vorgangsliste der Hauptseite folgen jetzt den Vorgangs- und Diagrammfarben. Die gewählte Farbe wird mit dem Projekt gespeichert, in JSON-Export/Import übernommen und in der Legende des PDF-/JPG-Exports verwendet.
 - 2026-11-25: OEM-Seite: Die Meilensteine der Vorlage im Gantt-Diagramm sind jetzt optional, wie die Phasenbänder — der Legenden-Eintrag „Meilenstein“ ist ein Kontrollkästchen (standardmäßig aktiviert); bei deaktiviertem Kästchen wird die gesamte Meilensteinzeile (Rauten, Beschriftungen und Daten) ausgeblendet und eingeklappt; die Auswahl wird mit dem Projekt gespeichert, in JSON-Export/Import übernommen und in der Legende des PDF-/JPG-Exports berücksichtigt.
 - 2026-11-20: Neue Agile-Seite („Agile ↗" in der Kopfzeile): Backlog im Jira-Stil mit Epics/Stories/Aufgaben/Fehlern, Story Points und Prioritäten; Sprintplanung nach Arbeitstagen (chinesische Feiertage berücksichtigt) mit Kapazität; Kanban-Board mit Drag-and-drop und WIP-Limits; Burndown- und Velocity-Diagramm; Import/Export als JSON und Jira-CSV. Epics lassen sich mit einem Gantt-Vorgang verknüpfen und übertragen ihren Fortschritt (erledigte ÷ gesamte Punkte) als % abgeschlossen. Daten getrennt von Gantt- und OEM-Seite gespeichert.
