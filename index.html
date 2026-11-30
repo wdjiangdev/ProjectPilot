@@ -2407,6 +2407,8 @@ function tsCol(t, def){ return tsEff(t).c || def; }
 function tColor(t){ return t.color || CC()[t.type === "milestone" ? "ms" : t.type === "group" ? "sum" : "task"]; }
 function msDone(t){ if(!t || t.type !== "milestone") return false; var s = parseD(t.start); return !!s && s <= statusDate(); }
 function tColorMs(t){ return (t && t.type === "milestone" && !t.color && msDone(t)) ? "#16a34a" : tColor(t); }
+function taskDone(t){ return !!t && t.type === "task" && ((+t.progress || 0) >= 100 || !!t.actFinish); }
+function tColorTask(t){ return (taskDone(t) && !t.color) ? "#16a34a" : tColor(t); }
 var COLORS = ["#2563eb","#16a34a","#9333ea","#ea580c","#0891b2","#dc2626","#4f46e5","#0d9488"];
 var state = { tasks:[], seq:1, view:"fit", collapsed:{}, planOem:"", showPhase:true, showCrit:false, baseline:null, showBaseline:false, resWarn:true, colVis:{}, colW:{}, colDefV4:true, colModeOff:true, colDurOn:true };
 /* 列模型：ID 与任务名称为冻结固定列（常显不可隐藏），其余列可显隐、可拖拽调宽 */
@@ -3891,8 +3893,8 @@ function renderGantt(){
     } else {
       var e = parseD(taskEnd(t));
       var _g = barGeom(t, function(d){ return X(d, min); }, PX_DAY), bx = _g.l, bw = _g.w;
-      html += '<div class="g-bar' + (crit ? " crit" : "") + '" data-id="' + t.id + '" style="left:' + bx + 'px;top:' + (y + 7) + 'px;width:' + bw + 'px;background:' + tColor(t) + '" title="' + tip + '">'
-        + '<div class="fill" style="width:' + t.progress + '%;background:' + CC().prog + '"></div>'
+      html += '<div class="g-bar' + (crit ? " crit" : "") + '" data-id="' + t.id + '" style="left:' + bx + 'px;top:' + (y + 7) + 'px;width:' + bw + 'px;background:' + tColorTask(t) + '" title="' + tip + '">'
+        + '<div class="fill" style="width:' + t.progress + '%;background:' + (taskDone(t) ? tColorTask(t) : CC().prog) + '"></div>'
         + (barLblMode() === "name" ? '<span class="lbl">' + esc(t.name) + " " + t.progress + "%</span>" : "") + "</div>";
       gapRanges(t).forEach(function(g){ html += '<div class="g-gap" style="left:' + X(g.s, min) + 'px;top:' + (y + 5) + 'px;width:' + ((diffDays(g.s, g.e) + 1) * PX_DAY) + 'px"></div>'; });
       if(+t.lvl > 0){ var lvs = withCal(t, function(){ return subWorkdays(s, +t.lvl); }); html += '<div class="g-lvl" title="' + esc(tr("lvlTip").replace("{0}", t.lvl)) + '" style="left:' + X(lvs, min) + 'px;top:' + (y + 16) + 'px;width:' + Math.max(diffDays(lvs, s) * PX_DAY, 2) + 'px"></div>'; }
@@ -4798,8 +4800,8 @@ function drawMspExport(cb, plan, imgL){
       txt(dt, mx + 9, cy, expFont(10, true), "#111", "left");
     } else {
       var bh = Math.max(6, Math.min(10, ROW - 8)), bw = Math.max(bx2 - bx, 2);
-      ctx.fillStyle = tColor(t); ctx.fillRect(bx, cy - bh / 2, bw, bh);
-      if(+t.progress > 0){ ctx.fillStyle = COL.prog; ctx.fillRect(bx, cy - 1.5, bw * Math.min(100, +t.progress) / 100, 3); }
+      ctx.fillStyle = tColorTask(t); ctx.fillRect(bx, cy - bh / 2, bw, bh);
+      if(+t.progress > 0){ ctx.fillStyle = taskDone(t) ? tColorTask(t) : COL.prog; ctx.fillRect(bx, cy - 1.5, bw * Math.min(100, +t.progress) / 100, 3); }
       var de = fmtD(sp.e); ctx.font = expFont(10, true); var dw2 = ctx.measureText(de).width;
       nameLbl(t.name, bx - 6, cy, lf, bx2 + 5 + dw2 + 8, lc);
       txt(de, bx2 + 5, cy, expFont(10, true), "#111", "left");
@@ -7111,7 +7113,7 @@ function v4ExpPlan(){
     var lane = 0;
     tl.forEach(function(t){ var a = parseD(t.start), b = parseD(taskEnd(t));
       if(t.type === "milestone"){ h += '<div class="tl-ms" style="left:' + (X(a) - 6) + 'px;background:' + tColorMs(t) + '" title="' + esc(t.name) + '"></div><div class="tl-msl" style="left:' + X(a) + 'px">' + esc(t.name) + " " + fmtD(a).slice(5) + "</div>"; }
-      else { var x1 = X(a), x2 = X(addDays(b, 1)); h += '<div class="tl-t" style="left:' + x1 + 'px;width:' + Math.max(x2 - x1, 3) + 'px;top:' + (30 + (lane++ % 2) * 15) + 'px;background:' + tColor(t) + '" title="' + esc(t.name) + '"><span>' + esc(t.name) + "</span></div>"; }
+      else { var x1 = X(a), x2 = X(addDays(b, 1)); h += '<div class="tl-t" style="left:' + x1 + 'px;width:' + Math.max(x2 - x1, 3) + 'px;top:' + (30 + (lane++ % 2) * 15) + 'px;background:' + tColorTask(t) + '" title="' + esc(t.name) + '"><span>' + esc(t.name) + "</span></div>"; }
     });
     if(!tl.length) h += '<div class="tl-empty">' + L("tlEmpty") + "</div>";
     h += '<button type="button" class="tl-x" title="' + L("tlClose") + '">×</button>';

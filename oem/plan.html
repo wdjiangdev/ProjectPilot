@@ -1685,7 +1685,7 @@ function _renderChart(_padR, _minAng){
     var y = TK_Y + i * TK_H + (TK_H - 18)/2;
     var x1 = X(t.s), x2 = X(t.e);
     s += '<g><title>' + esc(t.name + '\n' + fmtD(t.s) + ' ~ ' + fmtD(t.e)) + '</title>'
-      + '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(x2-x1, 3).toFixed(1) + '" height="18" rx="4" fill="' + (t.rec ? '#60a5fa' : '#14b8a6') + '"/>'
+      + '<rect x="' + x1.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(x2-x1, 3).toFixed(1) + '" height="18" rx="4" fill="' + ((t.e && t.e <= _todayMs) ? '#16a34a' : (t.rec ? '#60a5fa' : '#14b8a6')) + '"/>'
       + '</g>';
   });
   // 今天线
