@@ -9,9 +9,7 @@
 - 2026-11-20: Ribbon alignment: the search box text is now vertically centered (standard 13px font, line height matched to the box), and the completion % buttons (0/25/50/75/100) are centered — the little bars no longer squash and the numbers sit in the middle of their cells.
 - 2026-11-19: Mobile, OEM page: same treatment as the main page — the header theme/language segmented controls now fit inside their containers on small screens, and the two tabs (Input Data / View Gantt) no longer float above their track; the Gantt tab re-renders at full width when switching.
 - 2026-11-19: Mobile: the main page now shows the task table and the Gantt chart one at a time with two tabs to switch between, full width; the ribbon starts collapsed and its tabs scroll horizontally; tapping a selected task shows an "Edit task" button that opens the edit dialog. Also fixed: the header theme/language buttons overflowing their segmented controls on mobile, and in the Fit view the chart only filling ~270px after switching tabs with all narrow bar labels clipped — the timeline now fills the full width and task names are shown beside narrow bars.
-- 2026-11-18: The user chip at the top right is now draggable: hold it to move it anywhere, and its position is remembered across reloads and pages.
 - 2026-11-17: README restructured: all three language sections now follow the same Disclaimer, Overview, Features and Changelog structure.
-- 2026-11-17: Added a login gate: the site requires login to access, registration needs an invite code, and a login stays valid for 30 days; admins can generate invite codes on the page.
 - 2026-11-17: Supplier node date rows now show the name first and the date second, matching the customer milestone order.
 - 2026-11-04: "Insert customer milestone" can now add custom customer nodes (name + date), inserted at the right position by date, automatically re-sorted when the date changes, and deletable.
 - 2026-10-27: When the browser is zoomed (125%–200%), the ribbon no longer wraps into multiple rows and squeezes the table; it scrolls horizontally instead (mouse wheel works), and dropdown menus open normally.
@@ -30,9 +28,7 @@
 - 2026-11-20：功能区对齐：搜索框里的文字现在上下居中（字号统一为 13px、行高按框高给），完成比例按钮（0/25/50/75/100）也居中了——小横条不再被压扁，数字落在格子正中
 - 2026-11-19：手机端 OEM 页按主页面同样标准修：顶栏主题/语言分段按钮装进容器、两个页签（填写数据/查看甘特图）不再浮起；切到甘特图时重绘满宽
 - 2026-11-19：手机端：主页面改成任务表和甘特图两个页签，一次只显示一个、满宽切换；功能区默认收起、页签横向滑；点中一行任务后右下角出现「编辑任务」按钮，点开就是编辑弹窗；另修：顶栏主题/语言分段按钮在手机上溢出成浮起的白卡片，全局视图切页签后时间轴只占约 270px、右边留白且窄任务条的名字全被截断——现在时间轴满宽、名字显示在条右侧
-- 2026-11-18：右上角的用户小圆标改成可拖动：按住可拖到任意位置，位置会自动记住，刷新或切换页面后仍在原处
 - 2026-11-17：仓库 README 格式调整：三个语言小节统一为免责声明、产品介绍、主要功能、更新日志四段式结构
-- 2026-11-17：新增登录门禁：访问需登录，注册需邀请码，登录一次 30 天内有效；管理员可在页面内生成邀请码
 - 2026-11-17：供应商节点日期行改成名称在前、日期在后，与客户里程碑的顺序一致
 - 2026-11-04：「插入客户里程碑」可添加自定义客户节点（名称 + 日期），按日期自动插到合适位置，改日期后自动重新排位，可删除
 - 2026-10-27：浏览器放大（125%–200%）后功能区不再折成多行挤乱表格，放不下时横向滚动（滚轮可滚），下拉菜单正常弹出
@@ -51,9 +47,7 @@
 - 2026-11-20: Ausrichtung im Menüband: Der Text im Suchfeld ist jetzt vertikal zentriert (Standardschrift 13 px, Zeilenhöhe an die Feldhöhe angepasst), und die Prozent-Schaltflächen (0/25/50/75/100) sind zentriert — die kleinen Balken werden nicht mehr gestaucht, die Zahlen sitzen in der Mitte ihrer Zellen.
 - 2026-11-19: Mobil, OEM-Seite: gleiche Anpassung wie auf der Hauptseite – die Themen-/Sprach-Segmente in der Kopfzeile passen jetzt in ihre Container, und die beiden Tabs (Daten eingeben / Gantt ansehen) schweben nicht mehr über ihrer Leiste; beim Wechsel zum Gantt wird in voller Breite neu gezeichnet.
 - 2026-11-19: Mobil: Die Hauptseite zeigt Aufgabentabelle und Gantt-Diagramm jetzt einzeln mit zwei Tabs zum Wechseln, in voller Breite; das Menüband startet eingeklappt und seine Tabs lassen sich waagerecht wischen; nach Antippen einer Aufgabe erscheint unten rechts eine Schaltfläche „Aufgabe bearbeiten", die den Bearbeitungsdialog öffnet. Außerdem korrigiert: Die Themen-/Sprach-Schaltflächen in der Kopfzeile ragten auf dem Handy aus ihren Segmenten heraus, und in der Gesamtansicht füllte die Zeitskala nach dem Tabwechsel nur etwa 270 px aus, wobei die Namen schmaler Balken abgeschnitten wurden – jetzt füllt die Skala die volle Breite und die Namen stehen rechts neben den Balken.
-- 2026-11-18: Die Benutzer-Kachel oben rechts ist jetzt ziehbar: halten und an eine beliebige Stelle ziehen; die Position bleibt nach Neuladen und Seitenwechsel gespeichert.
 - 2026-11-17: README umstrukturiert: Alle drei Sprachabschnitte folgen jetzt der gleichen Struktur mit Haftungsausschluss, Übersicht, Funktionen und Änderungsprotokoll.
-- 2026-11-17: Anmeldeschranke hinzugefügt: Die Seite erfordert eine Anmeldung, die Registrierung benötigt einen Einladungscode, eine Anmeldung bleibt 30 Tage gültig; Administratoren können Einladungscodes auf der Seite erzeugen.
 - 2026-11-17: Bei Lieferantenknoten steht jetzt der Name vor dem Datum, wie bei den Kundenmeilensteinen.
 - 2026-11-04: „Kundenmeilenstein einfügen“ kann jetzt benutzerdefinierte Kundenknoten (Name + Datum) hinzufügen, die nach Datum an der richtigen Stelle eingefügt, bei Datumsänderung automatisch neu sortiert und gelöscht werden können.
 - 2026-10-27: Bei Browser-Zoom (125 %–200 %) bricht der Funktionsbereich nicht mehr in mehrere Zeilen um und quetscht die Tabelle; er scrollt stattdessen horizontal (Mausrad funktioniert), und Dropdown-Menüs öffnen normal.
