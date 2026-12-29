@@ -1624,6 +1624,7 @@ function _renderChart(_padR, _minAng){
   s += '<line x1="' + GUT + '" y1="0" x2="' + GUT + '" y2="' + H + '" stroke="#e5e7eb"/>';
   s += '<line x1="' + GUT + '" y1="0" x2="' + GUT + '" y2="' + H + '" stroke="#e5e7eb"/>';
 
+  var _todayMs = new Date(); _todayMs.setHours(0, 0, 0, 0);
   // 里程碑基线：可隐藏（ckMs）
   if(showMs){
   if(ms.length > 1){
@@ -1646,7 +1647,6 @@ function _renderChart(_padR, _minAng){
     var row = (cx - _lastD[0] >= 34) ? 0 : ((cx - _lastD[1] >= 34) ? 1 : 0);
     msDateRow[i] = row; _lastD[row] = cx;
   });
-  var _todayMs = new Date(); _todayMs.setHours(0, 0, 0, 0);
   ms.forEach(function(m, idx){
     var cx = X(m.d), r = 7;
     var done = m.doneFlag || (m.d && m.d <= _todayMs);
