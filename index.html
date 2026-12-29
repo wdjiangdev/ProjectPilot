@@ -5539,8 +5539,8 @@ function init(){
 /* ================= ⑥ ProjectLibre 补齐：任务类型/投入比导向、资源日历、实际工时与实际成本、
    分时费率与成本累算、优先级、筛选/排序/搜索、自定义字段、任务分配状况、资源图表、WBS 图、报表与项目信息、
    进度线、网络图拖拽链接、MPP 在线导入 ================= */
-var MPP_URL = "https://mpp.6668800.xyz/convert"; /* 默认转换服务；用户可在「导入 ▾」菜单里修改，存 localStorage "pp-mpp-url" */
-function mppUrl(){ try{ var v = localStorage.getItem("pp-mpp-url"); if(v) return v; }catch(e){} return state.mppUrl || MPP_URL; }
+var MPP_URL = "https://mpp.6668800.xyz/convert"; /* 默认转换服务（cf 隧道，不直连源站）；用户可在「导入 ▾」菜单里修改，存 localStorage "pp-mpp-url" */
+function mppUrl(){ try{ var v = localStorage.getItem("pp-mpp-url"); if(v && v.indexOf("sslip.io") < 0) return v; }catch(e){} return (state.mppUrl && state.mppUrl.indexOf("sslip.io") < 0) ? state.mppUrl : MPP_URL; }
 var P6T = {
 zh:{ttype:"任务类型",ttFU:"固定单位",ttFW:"固定工时",ttFD:"固定工期",effort:"投入比导向",priority:"优先级",text1:"文本1",text2:"文本2",text3:"文本3",num1:"数字1",num2:"数字2",num3:"数字3",
  fltAll:"全部任务",fltCrit:"关键任务",fltMs:"里程碑",fltInc:"未完成",fltDone:"已完成",fltLate:"进度落后",fltPro:"进行中",fltUn:"未分配资源",fltOver:"资源过度分配",fltSearch:"搜索名称/资源",

@@ -14,5 +14,5 @@ cd /opt/docker/mpp2xml
 docker compose up -d --build
 ```
 
-Caddy 用 sslip.io 域名自动申请 Let's Encrypt 证书，HTTPS 走 8443（443 已被占用），80 端口仅用于证书验证。
+服务只监听本机 `127.0.0.1:18790`，不直接对外开端口；公网经 Cloudflare Tunnel 以自有域名提供 HTTPS，源站地址不出现在公开仓库与前端默认配置里。
 公开地址：`https://mpp.6668800.xyz/convert`
