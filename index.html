@@ -690,6 +690,7 @@ html[data-theme=dark] ::-webkit-scrollbar-thumb{background-color:rgba(255,255,25
     <button id="btnImpXML" data-i18n="impXml">导入 XML</button>
     <button id="btnMPP" data-i18n="mppBtn">导入 MPP</button>
     <div style="padding:4px 10px;border-top:1px solid var(--bd)"><label data-i18n="mppSrv" style="font-size:11px;opacity:.7">MPP 转换服务地址</label><input id="inpMppUrl" style="width:100%;box-sizing:border-box;margin-top:2px" placeholder="https://…/convert"></div>
+    <label class="ck" style="padding:4px 10px;display:block"><input type="checkbox" id="ckMppOnline" checked><span data-i18n="mppOnline">允许在线转换</span></label>
     <button id="btnSubProj" data-i18n="subBtn">插入子项目</button>
   </div></div>
   <button id="btnPreview" data-i18n="preview">预览</button>
@@ -5415,6 +5416,10 @@ function init(){
     try{ var sv = localStorage.getItem("pp-mpp-url"); if(sv) iu.value = sv; else iu.placeholder = MPP_URL; }catch(e){ iu.placeholder = MPP_URL; }
     iu.addEventListener("change", function(){ try{ localStorage.setItem("pp-mpp-url", iu.value.trim()); toast(tr("mppSrvOk")); }catch(e){} });
   })();
+  (function(){ var ck = document.getElementById("ckMppOnline"); if(!ck) return;
+    try{ var sv = localStorage.getItem("pp-mpp-online"); ck.checked = sv !== "0"; }catch(e){}
+    ck.addEventListener("change", function(){ try{ localStorage.setItem("pp-mpp-online", ck.checked ? "1" : "0"); }catch(e){} });
+  })();
   document.getElementById("btnSubProj").addEventListener("click", function(){ document.getElementById("fileSub").click(); });
   document.getElementById("fileSub").addEventListener("change", function(){ var f = this.files[0]; this.value = ""; insertSubproject(f); });
   document.getElementById("ckProgLine").addEventListener("change", function(){ state.progLine = this.checked; render(); });
@@ -5554,6 +5559,7 @@ zh:{ttype:"任务类型",ttFU:"固定单位",ttFW:"固定工时",ttFD:"固定工
  repOverview:"项目概览",repStart:"开始",repFinish:"完成",repDur:"工期（工作日）",repWork:"总工时",repCost:"总成本",repBaseCost:"基线成本",repBaseFin:"基线完成",repVarFin:"完成差异",
  repTasks:"任务数",repDone:"已完成",repPro:"进行中",repNot:"未开始",repLate:"落后",repMs:"里程碑",repCrit:"关键任务",repLateT:"落后任务",repRes:"资源概况",repGrp:"成本按阶段",
  repNone:"无",mppSrv:"MPP 转换服务地址",mppSrvOk:"已保存",mppBtn:"导入 MPP",mppBusy:"正在服务器上解析 MPP…",mppFail:"MPP 解析失败：",mppXmlHint:"\n\n可在 MS Project 中「文件 → 另存为 → XML 格式 (*.xml)」，再导入该 XML 文件。",mppPwd:"该 .mpp 文件受密码保护，无法读取。",mppLocalErr:"本地解析：",mppSrvErr:"转换服务：",subBtn:"插入子项目",subOk:"已插入子项目",
+ mppOnline:"允许在线转换",mppOnlineConfirm:"本地解析失败。将把文件「{0}」 上传到转换服务 {1} 进行在线转换，文件包含项目数据。确认后上传？",mppOnlineOff:"已取消：本地解析失败且在线转换已关闭/用户取消",
  netLinkHint:"按住 Shift 从一个方框拖到另一个方框可建立完成-开始链接。",netLinked:"已建立链接",nameCol:"名称",typeCol:"类型",
  noRes:"没有工时资源",days:"天"},
 en:{ttype:"Task type",ttFU:"Fixed units",ttFW:"Fixed work",ttFD:"Fixed duration",effort:"Effort driven",priority:"Priority",text1:"Text1",text2:"Text2",text3:"Text3",num1:"Number1",num2:"Number2",num3:"Number3",
@@ -5568,6 +5574,7 @@ en:{ttype:"Task type",ttFU:"Fixed units",ttFW:"Fixed work",ttFD:"Fixed duration"
  repOverview:"Project overview",repStart:"Start",repFinish:"Finish",repDur:"Duration (workdays)",repWork:"Work",repCost:"Cost",repBaseCost:"Baseline cost",repBaseFin:"Baseline finish",repVarFin:"Finish variance",
  repTasks:"Tasks",repDone:"Completed",repPro:"In progress",repNot:"Not started",repLate:"Late",repMs:"Milestones",repCrit:"Critical tasks",repLateT:"Late tasks",repRes:"Resources",repGrp:"Cost by phase",
  repNone:"None",mppSrv:"MPP conversion service URL",mppSrvOk:"Saved",mppBtn:"Import MPP",mppBusy:"Parsing MPP on server…",mppFail:"MPP import failed: ",mppXmlHint:"\n\nIn MS Project use File → Save As → XML Format (*.xml), then import that XML file.",mppPwd:"This .mpp file is password protected and cannot be read.",mppLocalErr:"Local parser: ",mppSrvErr:"Conversion service: ",subBtn:"Insert subproject",subOk:"Subproject inserted",
+ mppOnline:"Allow online conversion",mppOnlineConfirm:"Local parsing failed. The file '{0}' will be uploaded to the conversion service {1} for online conversion. The file contains project data. Confirm to upload?",mppOnlineOff:"Cancelled: local parsing failed and online conversion is disabled/user cancelled",
  netLinkHint:"Shift-drag from one box to another to create a finish-to-start link.",netLinked:"Link created",nameCol:"Name",typeCol:"Type",
  noRes:"No work resources",days:"d"},
 de:{ttype:"Vorgangsart",ttFU:"Feste Einheiten",ttFW:"Feste Arbeit",ttFD:"Feste Dauer",effort:"Leistungsgesteuert",priority:"Priorität",text1:"Text1",text2:"Text2",text3:"Text3",num1:"Zahl1",num2:"Zahl2",num3:"Zahl3",
@@ -5582,6 +5589,7 @@ de:{ttype:"Vorgangsart",ttFU:"Feste Einheiten",ttFW:"Feste Arbeit",ttFD:"Feste D
  repOverview:"Projektübersicht",repStart:"Anfang",repFinish:"Ende",repDur:"Dauer (AT)",repWork:"Arbeit",repCost:"Kosten",repBaseCost:"Basiskosten",repBaseFin:"Basisende",repVarFin:"Endabweichung",
  repTasks:"Vorgänge",repDone:"Abgeschlossen",repPro:"In Arbeit",repNot:"Nicht begonnen",repLate:"Verzögert",repMs:"Meilensteine",repCrit:"Kritische Vorgänge",repLateT:"Verzögerte Vorgänge",repRes:"Ressourcen",repGrp:"Kosten je Phase",
  repNone:"Keine",mppSrv:"MPP-Konvertierungsdienst-URL",mppSrvOk:"Gespeichert",mppBtn:"MPP importieren",mppBusy:"MPP wird auf dem Server gelesen…",mppFail:"MPP-Import fehlgeschlagen: ",mppXmlHint:"\n\nIn MS Project: Datei → Speichern unter → XML-Format (*.xml), dann diese XML-Datei importieren.",mppPwd:"Diese .mpp-Datei ist kennwortgeschützt und kann nicht gelesen werden.",mppLocalErr:"Lokaler Parser: ",mppSrvErr:"Konvertierungsdienst: ",subBtn:"Teilprojekt einfügen",subOk:"Teilprojekt eingefügt",
+ mppOnline:"Online-Konvertierung erlauben",mppOnlineConfirm:"Lokale Analyse fehlgeschlagen. Die Datei '{0}' wird zum Konvertierungsdienst {1} hochgeladen zur Online-Konvertierung. Die Datei enthält Projektdaten. Hochladen bestätigen?",mppOnlineOff:"Abgebrochen: lokale Analyse fehlgeschlagen und Online-Konvertierung deaktiviert/Benutzer abgebrochen",
  netLinkHint:"Mit Umschalt von einem Kasten zum anderen ziehen = EA-Verknüpfung.",netLinked:"Verknüpft",nameCol:"Name",typeCol:"Art",
  noRes:"Keine Arbeitsressourcen",days:"T"}};
 Object.keys(P6T).forEach(function(l){ if(I18N[l]) Object.assign(I18N[l], P6T[l]); });
@@ -5904,6 +5912,16 @@ function mppServerXML(f){
 }
 function mppToXML(f){
   return mppLocalXML(f).catch(function(eL){
+    var online = true;
+    try{ var ck = document.getElementById("ckMppOnline"); if(ck) online = ck.checked; }catch(e){}
+    if(!online){
+      var err = new Error(tr("mppOnlineOff")); err.local = eL; err.offline = true; throw err;
+    }
+    var url = mppUrl();
+    var msg = tr("mppOnlineConfirm").replace("{0}", function(){ return f.name || "project.mpp"; }).replace("{1}", function(){ return url; });
+    if(!confirm(msg)){
+      var err = new Error(tr("mppOnlineOff")); err.local = eL; err.cancelled = true; throw err;
+    }
     return mppServerXML(f).catch(function(eS){ var err = new Error(""); err.local = eL; err.server = eS; throw err; });
   });
 }
@@ -5911,6 +5929,7 @@ function mppFailMsg(e){
   var L = e && e.local, S = e && e.server, parts = [];
   if(L && L.code === "ENCRYPTED") return tr("mppFail") + tr("mppPwd") + tr("mppXmlHint");
   if(L && L.code && L.code !== "NOT_CFB" && L.code !== "NOT_PROJECT") parts.push(tr("mppLocalErr") + (L.message || L));
+  if(e && (e.cancelled || e.offline)) parts.push(e.message);
   if(S) parts.push(tr("mppSrvErr") + (S.message || S));
   if(!L && !S && e) parts.push(e.message || e);
   return tr("mppFail") + parts.join("\n") + tr("mppXmlHint");
