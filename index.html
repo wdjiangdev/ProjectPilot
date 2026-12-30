@@ -6164,7 +6164,7 @@ function insertSubproject(f){
     merge(sub);
   }
   var ext = String(f.name || "").toLowerCase();
-  if(/\.json$/.test(ext)){ var r = new FileReader(); r.onload = function(){ try{ var j = JSON.parse(r.result); var s = j.exec || j.state || j; if(typeof s === "string") s = JSON.parse(s); if(j.app === "gantt-project"){ s = (j.data && (j.data["gantt-exec-v4"] || j.data["gantt-exec-v1"])) || j["gantt-exec-v4"] || j["gantt-exec-v1"] || s; if(typeof s === "string") s = JSON.parse(s); } var clean = sanitizeState({ tasks:(s && s.tasks) || [], resources:(s && s.resources) || [], seq:1000 }); if(!clean){ toast(tr("importInvalid")); return; } merge(clean); }catch(e){ alert("JSON: " + e.message); } }; r.readAsText(f); return; }
+  if(/\.json$/.test(ext)){ var r = new FileReader(); r.onload = function(){ try{ var j = JSON.parse(r.result); var s = j.exec || j.state || j; if(typeof s === "string") s = JSON.parse(s); if(j.app === "gantt-project"){ s = (j.data && j.data["gantt-exec-v4"]) || j["gantt-exec-v4"] || s; if(typeof s === "string") s = JSON.parse(s); } var clean = sanitizeState({ tasks:(s && s.tasks) || [], resources:(s && s.resources) || [], seq:1000 }); if(!clean){ toast(tr("importInvalid")); return; } merge(clean); }catch(e){ alert("JSON: " + e.message); } }; r.readAsText(f); return; }
   if(/\.xml$/.test(ext)){ var r2 = new FileReader(); r2.onload = function(){ viaXML(String(r2.result)); }; r2.readAsText(f); return; }
   mppToXML(f).then(viaXML).catch(function(e){ alert(mppFailMsg(e)); });
 }
