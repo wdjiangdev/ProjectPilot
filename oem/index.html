@@ -78,7 +78,6 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe
 #top button,#top input,#top select,#top a.tb{box-sizing:border-box}
 .oemwrap.need select{outline:3px solid #fbbf24;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{outline-color:rgba(251,191,36,.25)}}
-.arrow{opacity:.55;font-size:13px}
 .tabs{align-items:center}
 .lang button{padding:0 9px}
 .lang button.on,.tabs.lang button.on:hover{background:#2563eb;border-color:#2563eb;color:#fff}
@@ -87,7 +86,6 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe
 #stage{position:relative;height:calc(100% - 48px)}
 #hint.show + #stage{height:calc(100% - 48px - 27px)}
 #stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
-#stage iframe.off{left:-20000px;visibility:hidden}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.show{opacity:.92}
 @media (max-width:700px){
@@ -95,13 +93,9 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe
   #top h1{display:none}
   .tabs button,.tb{height:44px;min-height:44px;min-width:44px}
   .oemwrap select{height:44px}
-  .arrow{display:none}
   #stage{height:calc(100% - 108px)}
   #hint.show + #stage{height:calc(100% - 135px)}
 }
-/* 2026-10-11：根目录只保留 OEM 客户节点页，开发任务页移除（开发任务改用 v4） */
-#top .arrow,#top .tabs:not(.lang){display:none!important}
-#fExec{display:none!important}
 #projName{background:#2b4d6a;border:1px solid #5b7a94;color:#fff;border-radius:6px;padding:0 10px;height:32px;width:220px;font-size:13px}
 #projName::placeholder{color:#a9bccd}
 #btnSide{width:32px;padding:0}
@@ -200,12 +194,6 @@ body{display:flex;flex-direction:column}
   <h1 data-t="title">OEM-Gantt</h1>
   <label class="oemwrap" id="oemWrap"><span data-t="stepOem">客户</span><select id="oemSel" aria-label="OEM"><option value="">…</option></select></label>
   <input id="projName" type="text" placeholder="项目名称（例如：XX车型项目）">
-  <span class="arrow">→</span>
-  <div class="tabs">
-    <button data-view="plan" data-t="tabPlan">② 客户节点</button>
-    <span class="arrow">→</span>
-    <button data-view="exec" data-t="tabExec">③ 开发任务</button>
-  </div>
   <span class="sp"></span>
   <a class="tb" id="lnkV4" href="../" data-t="toV4">ProjectPilot ↗</a>
   <span class="tsep"></span>
@@ -234,28 +222,22 @@ body{display:flex;flex-direction:column}
 </div>
 <div id="hint"></div>
 <div id="stage">
-  <iframe id="fExec" title="项目甘特图"></iframe>
   <iframe id="fPlan" title="客户节点"></iframe>
 </div>
 <div id="toast"></div>
 <script>
 (function(){
 /* 一个项目 = 三份本地数据：客户节点(gantt-tool-v1)、执行任务(gantt-exec-v4)、工作日历(gantt-workcal-v4)。
-   导出/导入/清空/撤销均操作这三份现行键；旧导出文件中的 gantt-exec-v1/gantt-workcal-v1 导入时映射到现行键。 */
+   开发任务独立视图（exec）已移除、任务在客户节点页内编辑；gantt-exec-v4 键仅为旧项目文件兼容保留，
+   导出/导入/清空/撤销仍带这三份键，旧导出文件中的 gantt-exec-v1/gantt-workcal-v1 导入时映射到现行键。 */
 var KEYS = ["gantt-tool-v1", "gantt-exec-v4", "gantt-workcal-v4"];
 var LEGACY_KEYS = { "gantt-exec-v4":"gantt-exec-v1", "gantt-workcal-v4":"gantt-workcal-v1" };
 var T = {
-  zh:{title:"OEM-Gantt", undo:"撤销", redo:"重做", undoTip:"撤销 (Ctrl+Z)", redoTip:"重做 (Ctrl+Y)", undoNone:"没有可撤销的操作", toV4:"ProjectPilot ↗", pnPh:"项目名称（例如：XX车型项目）", stepOem:"客户", tabExec:"③ 开发任务", tabPlan:"② 客户节点", hintOem:"第一步：在左上角选择客户（主机厂），再填客户节点日期。", oemAsk:"切换客户会清空已填的客户节点日期（开发任务里你自己加的任务保留），继续？", exp:"导出项目", imp:"导入项目", clr:"清空",
-      hintPlan:"在这里选择客户（主机厂）并填写客户节点日期；本页导出即给主机厂的节点报告。",
-      hintExec:"还没有客户节点日期：先到「② 客户节点」填日期，或者直接在这里加任务、载入模板。",
+  zh:{title:"OEM-Gantt", undo:"撤销", redo:"重做", undoTip:"撤销 (Ctrl+Z)", redoTip:"重做 (Ctrl+Y)", undoNone:"没有可撤销的操作", toV4:"ProjectPilot ↗", pnPh:"项目名称（例如：XX车型项目）", stepOem:"客户", oemAsk:"切换客户会清空已填的客户节点日期（开发任务里你自己加的任务保留），继续？", exp:"导出项目", imp:"导入项目", clr:"清空",
       clrAsk:"清空整个项目（客户节点、任务、工作日历）？", impOk:"项目已导入", impBad:"不是有效的项目文件", expOk:"项目已导出", impAsk:"导入将替换当前项目（客户节点、任务、工作日历），继续？"},
-  en:{title:"OEM-Gantt", undo:"Undo", redo:"Redo", undoTip:"Undo (Ctrl+Z)", redoTip:"Redo (Ctrl+Y)", undoNone:"Nothing to undo", toV4:"ProjectPilot ↗", pnPh:"Project name (e.g. XX model project)", stepOem:"Customer", tabExec:"③ Development Tasks", tabPlan:"② Customer Milestones", hintOem:"Step 1: pick the customer (OEM) at top left, then enter customer milestone dates, then plan development tasks.", oemAsk:"Switching customer clears the milestone dates entered (your own tasks are kept). Continue?", exp:"Export project", imp:"Import project", clr:"Clear",
-      hintPlan:"Pick the customer (OEM) and enter customer milestone dates; this page exports the milestone report for the OEM.",
-      hintExec:"No customer milestone dates yet: fill them in under ② Customer Milestones, or add tasks / load a template here.",
+  en:{title:"OEM-Gantt", undo:"Undo", redo:"Redo", undoTip:"Undo (Ctrl+Z)", redoTip:"Redo (Ctrl+Y)", undoNone:"Nothing to undo", toV4:"ProjectPilot ↗", pnPh:"Project name (e.g. XX model project)", stepOem:"Customer", oemAsk:"Switching customer clears the milestone dates entered (your own tasks are kept). Continue?", exp:"Export project", imp:"Import project", clr:"Clear",
       clrAsk:"Clear the whole project (milestones, tasks, calendar)?", impOk:"Project imported", impBad:"Not a valid project file", expOk:"Project exported", impAsk:"Import will replace the current project (milestones, tasks, calendar). Continue?"},
-  de:{title:"OEM-Gantt", undo:"Rückgängig", redo:"Wiederholen", undoTip:"Rückgängig (Strg+Z)", redoTip:"Wiederholen (Strg+Y)", undoNone:"Nichts rückgängig zu machen", toV4:"ProjectPilot ↗", pnPh:"Projektname (z. B. Projekt Modell XX)", stepOem:"Kunde", tabExec:"③ Entwicklungsaufgaben", tabPlan:"② Kundenmeilensteine", hintOem:"Schritt 1: oben links den Kunden (OEM) wählen, dann Kundenmeilensteine eintragen, dann Entwicklungsaufgaben planen.", oemAsk:"Kundenwechsel löscht die eingetragenen Meilensteindaten (eigene Aufgaben bleiben). Fortfahren?", exp:"Projekt exportieren", imp:"Projekt importieren", clr:"Leeren",
-      hintPlan:"Kunden (OEM) wählen und Meilensteintermine eintragen; dieser Export ist der Meilensteinbericht für den OEM.",
-      hintExec:"Noch keine Meilensteindaten: unter ② Kundenmeilensteine eintragen oder hier Aufgaben anlegen / Vorlage laden.",
+  de:{title:"OEM-Gantt", undo:"Rückgängig", redo:"Wiederholen", undoTip:"Rückgängig (Strg+Z)", redoTip:"Wiederholen (Strg+Y)", undoNone:"Nichts rückgängig zu machen", toV4:"ProjectPilot ↗", pnPh:"Projektname (z. B. Projekt Modell XX)", stepOem:"Kunde", oemAsk:"Kundenwechsel löscht die eingetragenen Meilensteindaten (eigene Aufgaben bleiben). Fortfahren?", exp:"Projekt exportieren", imp:"Projekt importieren", clr:"Leeren",
       clrAsk:"Gesamtes Projekt leeren (Meilensteine, Aufgaben, Kalender)?", impOk:"Projekt importiert", impBad:"Keine gültige Projektdatei", expOk:"Projekt exportiert", impAsk:"Import ersetzt das aktuelle Projekt (Meilensteine, Aufgaben, Kalender). Fortfahren?"}
 };
 /* 预览模式（沙箱里无 localStorage）：由构建脚本注入 INLINE 应用和内存存储 */
@@ -267,10 +249,10 @@ function getK(k){ if(PREVIEW) return Object.prototype.hasOwnProperty.call(mem, k
 function setK(k, v){ if(PREVIEW){ if(v === null) delete mem[k]; else mem[k] = v; return; } try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
 
 var lang = getK("gantt-shell-lang") || "zh";
-var view = "plan", curOem = "", oemList = null;
+var curOem = "", oemList = null;
 function curOemFromStore(){ try{ var p = JSON.parse(getK("gantt-tool-v1") || "null"); return (p && p.oem) || ""; }catch(e){ return ""; } }
 curOem = curOemFromStore();
-var fExec = document.getElementById("fExec"), fPlan = document.getElementById("fPlan");
+var fPlan = document.getElementById("fPlan");
 function $(id){ return document.getElementById(id); }
 function tr(k){ return (T[lang] || T.zh)[k] || T.zh[k] || k; }
 function toast(m){ var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1800); }
@@ -303,23 +285,12 @@ function applyLang(){
   updateHint();
 }
 function updateHint(){
-  var h = $("hint"), txt = "";
-  if(!curOem) txt = ""; /* 2026-10-14：用户要求去掉「第一步」提示 */
-  else if(view === "plan") txt = ""; /* 2026-10-11：用户要求去掉本页提示条 */
-  else if(!hasNodes()) txt = tr("hintExec");
-  $("oemWrap").classList.remove("need"); /* 2026-10-14：用户要求去掉未选客户时的高亮 */
-  h.textContent = txt; h.classList.toggle("show", !!txt);
-}
-function show(v){
-  v = "plan"; view = v;
-  fExec.classList.toggle("off", v !== "exec");
-  fPlan.classList.toggle("off", v !== "plan");
-  document.querySelectorAll("#top .tabs:not(.lang) button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view") === v); });
-  updateHint();
-  post(v === "exec" ? fExec : fPlan, { t:"resize" });
+  var h = $("hint");
+  h.textContent = ""; h.classList.remove("show"); /* 提示条已停用（2026-10-11/14 用户要求去掉） */
+  $("oemWrap").classList.remove("need");
 }
 
-/* ---- 加载两个视图 ---- */
+/* ---- 加载客户节点视图 ---- */
 var SHIM = window.__INLINE_SHIM__ || "";
 function srcdocFor(app){
   var html = INLINE[app];
@@ -349,9 +320,9 @@ pn.addEventListener("keydown", function(e){ if(e.key === "Enter") pn.blur(); });
 document.addEventListener("keydown", function(e){ if(e.key !== "Escape") return; try{ var w = $("fPlan").contentWindow; w.document.dispatchEvent(new w.KeyboardEvent("keydown", { key:"Escape", bubbles:true })); }catch(err){} });
 document.getElementById("btnSide").addEventListener("click", function(){ var d = pdoc(), b = d && d.getElementById("btnSidebar"); if(b){ b.click(); this.textContent = this.textContent === "◀" ? "▶" : "◀"; } });
 fPlan.addEventListener("load", function(){ mergePlanHeader(); setTimeout(mergePlanHeader, 300); });
-[fExec, fPlan].forEach(function(f){ f.addEventListener("load", function(){ post(f, { t:"lang", v:lang }); if(f === fPlan) post(f, { t:"hello" }); updateHint(); }); });
+fPlan.addEventListener("load", function(){ post(fPlan, { t:"lang", v:lang }); post(fPlan, { t:"hello" }); updateHint(); });
 
-/* 预览模式：一个视图写数据 → 转发给另一个视图（触发它的 storage 事件），保持两边一致 */
+/* 预览模式：客户节点页写数据 → 写回外壳存储 */
 function renderOems(){
   var sel = $("oemSel");
   if(oemList) sel.innerHTML = oemList.map(function(o){ return '<option value="' + String(o.v).replace(/"/g, "&quot;") + '">' + String(o.l).replace(/</g, "&lt;") + "</option>"; }).join("");
@@ -363,25 +334,21 @@ window.addEventListener("message", function(e){
   if(d.t !== "ls") return;
   if(getK(d.k) === d.v) return;
   setK(d.k, d.v);
-  var other = e.source === fExec.contentWindow ? fPlan : fExec;
-  post(other, { t:"ls-in", k:d.k, v:d.v });
   updateHint();
 });
 if(!PREVIEW) window.addEventListener("storage", function(){ curOem = curOemFromStore(); renderOems(); updateHint(); });
 
 /* ---- 顶栏 ---- */
-document.querySelectorAll("#top .tabs:not(.lang) button").forEach(function(b){ b.addEventListener("click", function(){ show(b.getAttribute("data-view")); }); });
 $("oemSel").addEventListener("change", function(){
   var v = this.value;
   if(curOem && v !== curOem && hasNodes() && !confirm(tr("oemAsk"))){ this.value = curOem; return; }
   curOem = v; updateHint();
   post(fPlan, { t:"oem", v:v });
-  show("plan");
 });
 document.querySelectorAll(".lang button").forEach(function(b){
   b.addEventListener("click", function(){
     lang = b.getAttribute("data-lang"); setK("gantt-shell-lang", lang); applyLang();
-    post(fExec, { t:"lang", v:lang }); post(fPlan, { t:"lang", v:lang });
+    post(fPlan, { t:"lang", v:lang });
   });
 });
 function projName(){ try{ pushName(); var p = JSON.parse(getK("gantt-tool-v1") || "null"); return ((pn.value || (p && p.projectName)) || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 150); }catch(e){ return ""; } }
@@ -410,7 +377,6 @@ $("fileImp").addEventListener("change", function(){
     else { toast(tr("impBad")); return; }
     curOem = curOemFromStore(); renderOems();
     loadFrames(); toast(tr("impOk"));
-    setTimeout(function(){ show(hasNodes() ? "exec" : "plan"); }, 300);
   };
   r.readAsText(f);
 });
@@ -418,7 +384,7 @@ $("btnClr").addEventListener("click", function(){
   if(!confirm(tr("clrAsk"))) return;
   KEYS.forEach(function(k){ setK(k, null); });
   curOem = ""; renderOems();
-  loadFrames(); show("plan");
+  loadFrames();
 });
 
 
@@ -460,10 +426,9 @@ function undoKeys(e){
 }
 document.addEventListener("keydown", undoKeys);
 fPlan.addEventListener("load", function(){ try{ fPlan.contentDocument.addEventListener("keydown", undoKeys); }catch(e){} });
-window.__shell = { mem:mem, undo:doUndo, redo:doRedo, srcdocFor:srcdocFor, show:show }; /* 调试/测试用 */
+window.__shell = { mem:mem, undo:doUndo, redo:doRedo, srcdocFor:srcdocFor }; /* 调试/测试用 */
 applyLang();
 loadFrames();
-show(hasNodes() ? "exec" : "plan");
 })();
 </script>
 <script>
