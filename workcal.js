@@ -1,5 +1,5 @@
 /* workcal.js — 计划页与执行页共用的工作日历（window.WORKCAL）
-   mode: "CN" 中国（周末 + 法定节假日 + 调休） | "DE" 德国（周末 + 全国性法定假日） | "WE" 仅周末 | "OFF" 自然日
+   mode: "CN" 中国（周末 + 法定节假日 + 调休） | "WE" 仅周末 | "OFF" 自然日（德国日历已于 2026-10-11 移除，旧数据 DE 归一为 CN）
    cal = { mode, holidays:{ "YYYY-MM-DD": 名称 }, makeup:{ "YYYY-MM-DD": 1 } }
    holidays / makeup 是可编辑层：CN 模式默认预填国务院公布的节假日；任何模式下都可追加自定义放假/补班。 */
 (function (root) {
@@ -35,23 +35,6 @@
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function parse(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
-  function easter(y) {
-    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
-    var h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
-    return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
-  }
-  var DE_CACHE = {};
-  /* 德国全国性法定假日（各州假日不含） */
-  function deHolidays(y) {
-    if (DE_CACHE[y]) return DE_CACHE[y];
-    var o = {}, e = easter(y);
-    function add(d, n) { o[iso(d)] = n; }
-    function off(n) { var d = new Date(e); d.setDate(d.getDate() + n); return d; }
-    add(new Date(y, 0, 1), "Neujahr"); add(off(-2), "Karfreitag"); add(off(1), "Ostermontag"); add(new Date(y, 4, 1), "Tag der Arbeit");
-    add(off(39), "Christi Himmelfahrt"); add(off(50), "Pfingstmontag"); add(new Date(y, 9, 3), "Tag der Deutschen Einheit");
-    add(new Date(y, 11, 25), "1. Weihnachtstag"); add(new Date(y, 11, 26), "2. Weihnachtstag");
-    return (DE_CACHE[y] = o);
-  }
   /* CN 模式的默认可编辑层 */
   function cnDefaults() {
     var h = {}, m = {};
@@ -100,14 +83,12 @@
     if (!c || c.mode === "OFF") return true;
     if (c.makeup[s]) return true;
     if (c.holidays[s]) return false;
-    if (c.mode === "DE" && deHolidays(+s.slice(0, 4))[s]) return false;
     var w = parse(s).getDay(); return w !== 0 && w !== 6;
   }
   function holName(s, c) {
     if (typeof s !== "string") s = iso(s);
     if (!c || c.mode === "OFF" || c.makeup[s]) return "";
     if (c.holidays[s]) return typeof c.holidays[s] === "string" ? c.holidays[s] : "假日";
-    if (c.mode === "DE") return deHolidays(+s.slice(0, 4))[s] || "";
     return "";
   }
   /* 起点向后、终点向前吸附到工作日（终点早于起点时取起点） */
@@ -119,14 +100,14 @@
     return { s: iso(s), e: iso(e) };
   }
   var NOTE = {
-    zh: { CN: "内置 2023–2027 年国务院节假日安排（含调休补班）；其他年份仅剔除周末，可自行补充", DE: "德国全国性法定假日（自动计算复活节相关假日，不含各州假日）", WE: "仅剔除周六周日", OFF: "关闭：工期按自然日计算" },
-    en: { CN: "Built-in 2023–2027 China holiday schedule (incl. make-up workdays); other years exclude weekends only", DE: "German nationwide public holidays (state holidays not included)", WE: "Saturdays and Sundays only", OFF: "Off: durations count calendar days" },
-    de: { CN: "Chinesischer Feiertagsplan 2023–2027 integriert (inkl. Nachholarbeitstage); andere Jahre nur Wochenenden", DE: "Bundesweite Feiertage (ohne Landesfeiertage)", WE: "Nur Samstage und Sonntage", OFF: "Aus: Dauer in Kalendertagen" }
+    zh: { CN: "内置 2023–2027 年国务院节假日安排（含调休补班）；其他年份仅剔除周末，可自行补充", WE: "仅剔除周六周日", OFF: "关闭：工期按自然日计算" },
+    en: { CN: "Built-in 2023–2027 China holiday schedule (incl. make-up workdays); other years exclude weekends only", WE: "Saturdays and Sundays only", OFF: "Off: durations count calendar days" },
+    de: { CN: "Chinesischer Feiertagsplan 2023–2027 integriert (inkl. Nachholarbeitstage); andere Jahre nur Wochenenden", WE: "Nur Samstage und Sonntage", OFF: "Aus: Dauer in Kalendertagen" }
   };
   var LABEL = {
-    zh: { CN: "中国（法定节假日+调休）", DE: "德国（全国性假日）", WE: "仅周末", OFF: "关闭（自然日）" },
-    en: { CN: "China (holidays + make-up days)", DE: "Germany (nationwide)", WE: "Weekends only", OFF: "Off (calendar days)" },
-    de: { CN: "China (Feiertage + Ausgleichstage)", DE: "Deutschland (bundesweit)", WE: "Nur Wochenenden", OFF: "Aus (Kalendertagen)" }
+    zh: { CN: "中国（法定节假日+调休）", WE: "仅周末", OFF: "关闭（自然日）" },
+    en: { CN: "China (holidays + make-up days)", WE: "Weekends only", OFF: "Off (calendar days)" },
+    de: { CN: "China (Feiertage + Ausgleichstage)", WE: "Nur Wochenenden", OFF: "Aus (Kalendertagen)" }
   };
-  root.WORKCAL = { KEY: KEY, CN: CN, defaults: defaults, norm: norm, load: load, save: save, isWork: isWork, holName: holName, snapRange: snapRange, deHolidays: deHolidays, NOTE: NOTE, LABEL: LABEL, iso: iso, parse: parse };
+  root.WORKCAL = { KEY: KEY, CN: CN, defaults: defaults, norm: norm, load: load, save: save, isWork: isWork, holName: holName, snapRange: snapRange, NOTE: NOTE, LABEL: LABEL, iso: iso, parse: parse };
 })(typeof window !== "undefined" ? window : globalThis);

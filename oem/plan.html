@@ -534,7 +534,7 @@ var I18N = {
 zh: {
   title:'客户节点甘特图工具', brand:'汽车零部件开发计划',
   projectNamePh:'项目名称（例如：XX车型项目）',
-  btnSample:'载入示例日期', btnPDF:'导出 PDF', btnJSON:'导出 JSON', btnImport:'导入 JSON', btnClearCache:'清空缓存', btnExec:'执行计划 →', confirmClearCache:'确定要清空所有缓存数据吗？页面将恢复到初始空白状态。', toastLogoTooBig:'Logo 图片太大无法缓存，刷新后需重新上传',
+  btnSample:'载入示例日期', btnPDF:'导出 PDF', btnJSON:'导出 JSON', btnImport:'导入 JSON', btnClearCache:'清空缓存', btnExec:'执行计划 →', confirmClearCache:'确定要清空所有缓存数据吗？页面将恢复到初始空白状态。', toastLogoTooBig:'Logo 图片太大无法缓存，刷新后需重新上传', toastSaveFail:'保存失败：本地存储空间不足，数据可能未落盘', toastLoadBad:'本地数据损坏：原始数据已备份到 gantt-tool-v1-corrupt-backup',
   tabForm:'填写数据', tabChart:'查看甘特图',
   secOem:'主机厂', oemPlaceholder:'请选择主机厂', oemHint:'切换主机厂后，客户节点清单自动更换；同名节点的日期会保留。',
   secNodes:'客户节点日期', secCollapse:'收起', secExpand:'展开', nodeHint:'勾选参与本项目的节点，未勾选的不进入甘特图；日期倒置（后一节点早于前一节点）会标红提醒。',
@@ -567,7 +567,7 @@ zh: {
 en: {
   title:'Customer Milestone Gantt Tool', brand:'Automotive Parts Devt. Plan',
   projectNamePh:'Project name (e.g. XX model project)',
-  btnSample:'Load Sample Dates', btnPDF:'Export PDF', btnJSON:'Export JSON', btnImport:'Import JSON', btnClearCache:'Clear Cache', btnExec:'Execution Plan →', confirmClearCache:'Clear all cached data? The page will reset to its initial blank state.', toastLogoTooBig:'Logo too large to cache; re-upload needed after refresh',
+  btnSample:'Load Sample Dates', btnPDF:'Export PDF', btnJSON:'Export JSON', btnImport:'Import JSON', btnClearCache:'Clear Cache', btnExec:'Execution Plan →', confirmClearCache:'Clear all cached data? The page will reset to its initial blank state.', toastLogoTooBig:'Logo too large to cache; re-upload needed after refresh', toastSaveFail:'Save failed: local storage full, data may not be persisted', toastLoadBad:'Local data is corrupt: original backed up to gantt-tool-v1-corrupt-backup',
   tabForm:'Input Data', tabChart:'View Gantt',
   secOem:'OEM', oemPlaceholder:'Select OEM', oemHint:'Switching OEM reloads the milestone list; dates of same-named milestones are kept.',
   secNodes:'Customer Milestone Dates', secCollapse:'Collapse', secExpand:'Expand', nodeHint:'Tick milestones included in this project; unticked ones are excluded from the chart. Inverted dates (a later milestone earlier than the previous one) are flagged red.',
@@ -600,7 +600,7 @@ en: {
 de: {
   title:'Kundenmeilenstein-Gantt-Tool', brand:'Entwicklungsplan Autoteile',
   projectNamePh:'Projektname (z. B. Projekt Modell XX)',
-  btnSample:'Beispieldaten', btnPDF:'PDF-Export', btnJSON:'JSON-Export', btnImport:'JSON-Import', btnClearCache:'Cache leeren', btnExec:'Ausführungsplan →', confirmClearCache:'Alle zwischengespeicherten Daten löschen? Die Seite wird auf den Ausgangszustand zurückgesetzt.', toastLogoTooBig:'Logo zu groß für Cache; nach Aktualisierung erneut hochladen',
+  btnSample:'Beispieldaten', btnPDF:'PDF-Export', btnJSON:'JSON-Export', btnImport:'JSON-Import', btnClearCache:'Cache leeren', btnExec:'Ausführungsplan →', confirmClearCache:'Alle zwischengespeicherten Daten löschen? Die Seite wird auf den Ausgangszustand zurückgesetzt.', toastLogoTooBig:'Logo zu groß für Cache; nach Aktualisierung erneut hochladen', toastSaveFail:'Speichern fehlgeschlagen: lokaler Speicher voll', toastLoadBad:'Lokale Daten beschädigt: Original unter gantt-tool-v1-corrupt-backup gesichert',
   tabForm:'Daten eingeben', tabChart:'Gantt ansehen',
   secOem:'OEM', oemPlaceholder:'OEM wählen', oemHint:'Beim OEM-Wechsel wird die Meilensteinliste neu geladen; Daten gleichnamiger Meilensteine bleiben erhalten.',
   secNodes:'Termine der Kundenmeilensteine', secCollapse:'Einklappen', secExpand:'Ausklappen', nodeHint:'Meilensteine dieses Projekts anhaken; nicht angehakte erscheinen nicht im Diagramm. Verdrehte Daten (späterer Meilenstein vor früherem) werden rot markiert.',
@@ -733,16 +733,17 @@ function save(){
     }catch(qe){
       /* 空间不足（多为 logo 太大）时，去掉 logo 重试，并提示用户 */
       data.logoLeft = ''; data.logoRight = '';
-      try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); toast(tr('toastLogoTooBig')); }catch(e2){}
+      try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); toast(tr('toastLogoTooBig')); }catch(e2){ toast(tr('toastSaveFail')); }
     }
   }catch(e){}
 }
 function load(){
+  var raw = null;
   try{
-    var raw = localStorage.getItem(LS_KEY);
+    raw = localStorage.getItem(LS_KEY);
     if(!raw) return;
     var d = JSON.parse(raw);
-    if(!d || typeof d !== 'object') return;
+    if(!d || typeof d !== 'object') throw new Error('bad');
     if(typeof d.oem === 'string') state.oem = d.oem;
     if(typeof d.projectName === 'string') state.projectName = d.projectName;
     if(d.dates && typeof d.dates === 'object') state.dates = d.dates;
@@ -766,7 +767,9 @@ function load(){
     if(typeof d.execSyncSeen === 'number') state.execSyncSeen = d.execSyncSeen;
     state._ui = { creatorName:d.creatorName || '', ckShowCreator:!!d.ckShowCreator,
       ckShowDate:!!d.ckShowDate, lang:d.lang };
-  }catch(e){}
+  }catch(e){
+    if(raw){ try{ localStorage.setItem(LS_KEY + '-corrupt-backup', raw); }catch(e2){} setTimeout(function(){ toast(tr('toastLoadBad')); }, 0); }
+  }
 }
 function toast(msg){
   var t = $('toast');
@@ -957,7 +960,7 @@ function recRange(t){
   if(!ad) return null;
   var s = addDays(ad, cfg.so*7), e = addDays(ad, cfg.eo*7);
   if(e < s) return { s:s, e:e, ok:false };
-  /* 起点顺延、终点提前到工作日（与执行页共用 gantt-workcal-v1 工作日历） */
+  /* 起点顺延、终点提前到工作日（与执行页共用 gantt-workcal-v4 工作日历） */
   var sn = WORKCAL.snapRange(fmtD(s), fmtD(e), WORKCAL.load());
   return { s:parseD(sn.s), e:parseD(sn.e), ok:true };
 }
@@ -2399,7 +2402,7 @@ function init(){
   /* ===== 合并版：与「项目甘特图」实时联动 ===== */
   window.addEventListener('storage', function(e){
     if(e.key === LS_KEY){ load(); if($('projectName')) $('projectName').value = state.projectName || ''; renderAll(); }
-    else if(e.key === 'gantt-workcal-v1'){ renderAll(); }
+    else if(e.key === 'gantt-workcal-v4'){ renderAll(); }
   });
   window.addEventListener('message', function(e){
     var d = e.data || {};

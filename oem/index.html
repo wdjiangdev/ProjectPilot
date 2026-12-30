@@ -240,22 +240,23 @@ body{display:flex;flex-direction:column}
 <div id="toast"></div>
 <script>
 (function(){
-/* 一个项目 = 三份本地数据：客户节点(gantt-tool-v1)、执行任务(gantt-exec-v1)、工作日历(gantt-workcal-v1)。
-   两个视图实时联动：改客户节点 → 项目甘特图里的里程碑和推荐任务自动更新；在项目甘特图里拖动客户里程碑 → 节点日期自动回写。 */
-var KEYS = ["gantt-tool-v1", "gantt-exec-v1", "gantt-workcal-v1"];
+/* 一个项目 = 三份本地数据：客户节点(gantt-tool-v1)、执行任务(gantt-exec-v4)、工作日历(gantt-workcal-v4)。
+   导出/导入/清空/撤销均操作这三份现行键；旧导出文件中的 gantt-exec-v1/gantt-workcal-v1 导入时映射到现行键。 */
+var KEYS = ["gantt-tool-v1", "gantt-exec-v4", "gantt-workcal-v4"];
+var LEGACY_KEYS = { "gantt-exec-v4":"gantt-exec-v1", "gantt-workcal-v4":"gantt-workcal-v1" };
 var T = {
   zh:{title:"OEM-Gantt", undo:"撤销", redo:"重做", undoTip:"撤销 (Ctrl+Z)", redoTip:"重做 (Ctrl+Y)", undoNone:"没有可撤销的操作", toV4:"ProjectPilot ↗", pnPh:"项目名称（例如：XX车型项目）", stepOem:"客户", tabExec:"③ 开发任务", tabPlan:"② 客户节点", hintOem:"第一步：在左上角选择客户（主机厂），再填客户节点日期。", oemAsk:"切换客户会清空已填的客户节点日期（开发任务里你自己加的任务保留），继续？", exp:"导出项目", imp:"导入项目", clr:"清空",
       hintPlan:"在这里选择客户（主机厂）并填写客户节点日期；本页导出即给主机厂的节点报告。",
       hintExec:"还没有客户节点日期：先到「② 客户节点」填日期，或者直接在这里加任务、载入模板。",
-      clrAsk:"清空整个项目（客户节点、任务、工作日历）？", impOk:"项目已导入", impBad:"不是有效的项目文件", expOk:"项目已导出"},
+      clrAsk:"清空整个项目（客户节点、任务、工作日历）？", impOk:"项目已导入", impBad:"不是有效的项目文件", expOk:"项目已导出", impAsk:"导入将替换当前项目（客户节点、任务、工作日历），继续？"},
   en:{title:"OEM-Gantt", undo:"Undo", redo:"Redo", undoTip:"Undo (Ctrl+Z)", redoTip:"Redo (Ctrl+Y)", undoNone:"Nothing to undo", toV4:"ProjectPilot ↗", pnPh:"Project name (e.g. XX model project)", stepOem:"Customer", tabExec:"③ Development Tasks", tabPlan:"② Customer Milestones", hintOem:"Step 1: pick the customer (OEM) at top left, then enter customer milestone dates, then plan development tasks.", oemAsk:"Switching customer clears the milestone dates entered (your own tasks are kept). Continue?", exp:"Export project", imp:"Import project", clr:"Clear",
       hintPlan:"Pick the customer (OEM) and enter customer milestone dates; this page exports the milestone report for the OEM.",
       hintExec:"No customer milestone dates yet: fill them in under ② Customer Milestones, or add tasks / load a template here.",
-      clrAsk:"Clear the whole project (milestones, tasks, calendar)?", impOk:"Project imported", impBad:"Not a valid project file", expOk:"Project exported"},
+      clrAsk:"Clear the whole project (milestones, tasks, calendar)?", impOk:"Project imported", impBad:"Not a valid project file", expOk:"Project exported", impAsk:"Import will replace the current project (milestones, tasks, calendar). Continue?"},
   de:{title:"OEM-Gantt", undo:"Rückgängig", redo:"Wiederholen", undoTip:"Rückgängig (Strg+Z)", redoTip:"Wiederholen (Strg+Y)", undoNone:"Nichts rückgängig zu machen", toV4:"ProjectPilot ↗", pnPh:"Projektname (z. B. Projekt Modell XX)", stepOem:"Kunde", tabExec:"③ Entwicklungsaufgaben", tabPlan:"② Kundenmeilensteine", hintOem:"Schritt 1: oben links den Kunden (OEM) wählen, dann Kundenmeilensteine eintragen, dann Entwicklungsaufgaben planen.", oemAsk:"Kundenwechsel löscht die eingetragenen Meilensteindaten (eigene Aufgaben bleiben). Fortfahren?", exp:"Projekt exportieren", imp:"Projekt importieren", clr:"Leeren",
       hintPlan:"Kunden (OEM) wählen und Meilensteintermine eintragen; dieser Export ist der Meilensteinbericht für den OEM.",
       hintExec:"Noch keine Meilensteindaten: unter ② Kundenmeilensteine eintragen oder hier Aufgaben anlegen / Vorlage laden.",
-      clrAsk:"Gesamtes Projekt leeren (Meilensteine, Aufgaben, Kalender)?", impOk:"Projekt importiert", impBad:"Keine gültige Projektdatei", expOk:"Projekt exportiert"}
+      clrAsk:"Gesamtes Projekt leeren (Meilensteine, Aufgaben, Kalender)?", impOk:"Projekt importiert", impBad:"Keine gültige Projektdatei", expOk:"Projekt exportiert", impAsk:"Import ersetzt das aktuelle Projekt (Meilensteine, Aufgaben, Kalender). Fortfahren?"}
 };
 /* 预览模式（沙箱里无 localStorage）：由构建脚本注入 INLINE 应用和内存存储 */
 var INLINE = window.__INLINE_APPS__ || null;
@@ -386,7 +387,7 @@ document.querySelectorAll(".lang button").forEach(function(b){
 function projName(){ try{ pushName(); var p = JSON.parse(getK("gantt-tool-v1") || "null"); return ((pn.value || (p && p.projectName)) || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 150); }catch(e){ return ""; } }
 $("btnExp").addEventListener("click", function(){
   var data = { app:"gantt-project", version:3, savedAt:new Date().toISOString() };
-  KEYS.forEach(function(k){ var v = getK(k); data[k] = v ? JSON.parse(v) : null; });
+  KEYS.forEach(function(k){ var v = getK(k); try{ data[k] = v ? JSON.parse(v) : null; }catch(e){ data[k] = null; } });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:"application/json" }));
   var _d = new Date(), _p = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -402,8 +403,9 @@ $("fileImp").addEventListener("change", function(){
   r.onload = function(){
     var d = null; try{ d = JSON.parse(r.result); }catch(e){}
     if(!d){ toast(tr("impBad")); return; }
-    if(d.app === "gantt-project"){ KEYS.forEach(function(k){ setK(k, d[k] ? JSON.stringify(d[k]) : null); }); }
-    else if(d.app === "gantt-exec" && d.state){ /* 旧执行页 JSON */ setK("gantt-exec-v1", JSON.stringify(d.state)); }
+    if(!confirm(tr("impAsk"))) return;
+    if(d.app === "gantt-project"){ KEYS.forEach(function(k){ var v = d[k] != null ? d[k] : (LEGACY_KEYS[k] ? d[LEGACY_KEYS[k]] : null); setK(k, v ? JSON.stringify(v) : null); }); }
+    else if(d.app === "gantt-exec" && d.state){ /* 执行页 JSON */ setK("gantt-exec-v4", JSON.stringify(d.state)); }
     else if(d.oem !== undefined && d.dates){ /* 旧里程碑计划 JSON */ setK("gantt-tool-v1", JSON.stringify(d)); }
     else { toast(tr("impBad")); return; }
     curOem = curOemFromStore(); renderOems();
@@ -423,7 +425,7 @@ $("btnClr").addEventListener("click", function(){
 /* ---- 撤销 / 重做（2026-10-14）：监视本地项目数据快照，任何修改都可撤销；连续快速修改（如打字）合并为一步 ---- */
 var undoSt = [], redoSt = [], UNDO_MAX = 100, lastPush = 0, holdUntil = 0;
 function snap(){ var o = {}; KEYS.forEach(function(k){ o[k] = getK(k); }); return o; }
-function snapKey(o){ try{ var p = o["gantt-tool-v1"] ? JSON.parse(o["gantt-tool-v1"]) : null; if(p){ delete p.lang; delete p.execSyncSeen; delete p.recComputed; } return JSON.stringify([p, o["gantt-exec-v1"], o["gantt-workcal-v1"]]); }catch(e){ return JSON.stringify(o); } }
+function snapKey(o){ try{ var p = o["gantt-tool-v1"] ? JSON.parse(o["gantt-tool-v1"]) : null; if(p){ delete p.lang; delete p.execSyncSeen; delete p.recComputed; } return JSON.stringify([p, o["gantt-exec-v4"], o["gantt-workcal-v4"]]); }catch(e){ return JSON.stringify(o); } }
 var lastSnap = snap(), lastKey = snapKey(lastSnap);
 function undoBtns(){ $("btnUndo").disabled = !undoSt.length; $("btnRedo").disabled = !redoSt.length; }
 function undoTick(){

@@ -235,7 +235,7 @@ var I18N = {
   pushed:"已回写，主页面会自动更新",epicHint:"史诗的进度 = 已完成点数 ÷ 总点数，回写后成为甘特图里对应任务的完成百分比。APQP 阶段门和客户节点继续在甘特图里管理。",
   nextMs:"下一个客户节点",daysLeft:"还有 {n} 个工作日",overdue:"已过 {n} 天",onlyOneActive:"已有进行中的冲刺，先完成它",
   carryOver:"有 {n} 项未完成，移到：",toBacklog:"产品待办",toNext:"下一个冲刺",confirmDel:"确定删除？",confirmClear:"清空全部敏捷数据？",imported:"已导入 {n} 项",wip:"WIP 上限",
-  sprintN:"冲刺 {n}",saved:"已保存",noSprint:"（产品待办）",noEpic:"（无）",confirmDemo:"载入示例会覆盖当前数据，继续？"},
+  sprintN:"冲刺 {n}",saved:"已保存",noSprint:"（产品待办）",noEpic:"（无）",confirmDemo:"载入示例会覆盖当前数据，继续？",pushFail:"回写失败：本地存储不可用或空间不足",loadBad:"敏捷数据损坏：原始数据已备份到 pp-agile-v1-corrupt-backup",saveFail:"保存失败：本地存储空间不足",impAsk:"导入将替换当前敏捷数据，继续？",storageEdit:"其他标签页已修改敏捷数据；当前对话框打开中，未自动载入"},
  en:{tBacklog:"Backlog",tBoard:"Board",tReports:"Reports",tEpics:"Epics",file:"File ▾",expJson:"Export JSON",impJson:"Import JSON",expCsv:"Export Jira CSV",impCsv:"Import Jira CSV",demo:"Load sample",clear:"Clear all",
   newItem:"＋ Create",search:"Search",allTypes:"All types",allWho:"All assignees",story:"Story",task:"Task",bug:"Bug",epic:"Epic",projName:"Project name",
   todo:"To Do",doing:"In Progress",review:"Review",done:"Done",highest:"Highest",high:"High",medium:"Medium",low:"Low",
@@ -249,7 +249,7 @@ var I18N = {
   pushed:"Pushed; ProjectPilot updates automatically",epicHint:"Epic progress = done points ÷ total points; pushing writes it as % complete of the linked Gantt task. APQP gates and customer milestones stay in the Gantt.",
   nextMs:"Next customer milestone",daysLeft:"{n} workdays left",overdue:"{n} days overdue",onlyOneActive:"A sprint is already active; complete it first",
   carryOver:"{n} open issues. Move them to:",toBacklog:"Backlog",toNext:"Next sprint",confirmDel:"Delete?",confirmClear:"Clear all agile data?",imported:"Imported {n} issues",wip:"WIP limit",
-  sprintN:"Sprint {n}",saved:"Saved",noSprint:"(Backlog)",noEpic:"(none)",confirmDemo:"Loading the sample replaces current data. Continue?"},
+  sprintN:"Sprint {n}",saved:"Saved",noSprint:"(Backlog)",noEpic:"(none)",confirmDemo:"Loading the sample replaces current data. Continue?",pushFail:"Push failed: local storage unavailable or full",loadBad:"Agile data is corrupt: original backed up to pp-agile-v1-corrupt-backup",saveFail:"Save failed: local storage full",impAsk:"Import will replace current agile data. Continue?",storageEdit:"Another tab changed agile data; not auto-loaded while a dialog is open"},
  de:{tBacklog:"Backlog",tBoard:"Board",tReports:"Berichte",tEpics:"Epics",file:"Datei ▾",expJson:"JSON exportieren",impJson:"JSON importieren",expCsv:"Jira-CSV exportieren",impCsv:"Jira-CSV importieren",demo:"Beispiel laden",clear:"Alles löschen",
   newItem:"＋ Erstellen",search:"Suchen",allTypes:"Alle Typen",allWho:"Alle Bearbeiter",story:"Story",task:"Aufgabe",bug:"Fehler",epic:"Epic",projName:"Projektname",
   todo:"Offen",doing:"In Arbeit",review:"Review",done:"Erledigt",highest:"Höchste",high:"Hoch",medium:"Mittel",low:"Niedrig",
@@ -263,7 +263,7 @@ var I18N = {
   pushed:"Übertragen; ProjectPilot aktualisiert sich automatisch",epicHint:"Epic-Fortschritt = erledigte Punkte ÷ Gesamtpunkte; wird als % abgeschlossen in den verknüpften Gantt-Vorgang geschrieben. APQP-Gates und Kundenmeilensteine bleiben im Gantt.",
   nextMs:"Nächster Kundenmeilenstein",daysLeft:"noch {n} Arbeitstage",overdue:"{n} Tage überfällig",onlyOneActive:"Es läuft bereits ein Sprint; erst abschließen",
   carryOver:"{n} offene Vorgänge. Verschieben nach:",toBacklog:"Backlog",toNext:"Nächster Sprint",confirmDel:"Löschen?",confirmClear:"Alle Agile-Daten löschen?",imported:"{n} Vorgänge importiert",wip:"WIP-Limit",
-  sprintN:"Sprint {n}",saved:"Gespeichert",noSprint:"(Backlog)",noEpic:"(keins)",confirmDemo:"Das Beispiel ersetzt die aktuellen Daten. Fortfahren?"}
+  sprintN:"Sprint {n}",saved:"Gespeichert",noSprint:"(Backlog)",noEpic:"(keins)",confirmDemo:"Das Beispiel ersetzt die aktuellen Daten. Fortfahren?",pushFail:"Übertragen fehlgeschlagen: lokaler Speicher nicht verfügbar oder voll",loadBad:"Agile-Daten beschädigt: Original unter pp-agile-v1-corrupt-backup gesichert",saveFail:"Speichern fehlgeschlagen: lokaler Speicher voll",impAsk:"Import ersetzt die aktuellen Agile-Daten. Fortfahren?",storageEdit:"Ein anderer Tab hat Agile-Daten geändert; bei offenem Dialog nicht automatisch geladen"}
 };
 var lang = (function(){ try{ var v = localStorage.getItem("gantt-lang-v4"); return v === "en" || v === "de" ? v : "zh"; }catch(e){ return "zh"; } })();
 function tr(k, o){ var s = (I18N[lang] || I18N.zh)[k]; if(s == null) s = I18N.zh[k] || k; if(o) Object.keys(o).forEach(function(x){ s = s.replace("{" + x + "}", o[x]); }); return s; }
@@ -283,8 +283,15 @@ function workList(a, b){ var d = pd(a), e = pd(b), out = [], g = 0; while(d <= e
 /* ===== 状态 ===== */
 var S;
 function blank(){ return { v:1, name:"", prefix:"PP", seq:0, items:[], sprints:[], wip:{ doing:0, review:0 }, sprintLen:10 }; }
-function load(){ try{ var d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.items)){ S = Object.assign(blank(), d); return; } }catch(e){} S = blank(); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast("localStorage full"); } }
+function load(){
+  var raw = null; try{ raw = localStorage.getItem(KEY); }catch(e){}
+  if(raw){
+    try{ var d = JSON.parse(raw); if(d && Array.isArray(d.items)){ S = Object.assign(blank(), d); return; } throw new Error("bad"); }
+    catch(e){ try{ localStorage.setItem(KEY + "-corrupt-backup", raw); }catch(e2){} setTimeout(function(){ toast(tr("loadBad")); }, 0); }
+  }
+  S = blank();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }catch(e){ toast(tr("saveFail")); return false; } }
 function nid(){ return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function newItem(o){ S.seq++; return Object.assign({ id:nid(), key:S.prefix + "-" + S.seq, type:"story", title:"", desc:"", pts:0, prio:"medium", who:"", status:"todo", sprint:"", epic:"", labels:[], linkTask:"", created:today(), doneAt:"", rank:Date.now() + S.seq }, o || {}); }
 function byId(id){ return S.items.find(function(x){ return x.id === id; }); }
@@ -439,10 +446,15 @@ function renderEpics(){
   $("#v-epics").innerHTML = h + '</tbody></table><p class="hint">' + tr("epicHint") + "</p>";
 }
 function push(list){
-  var m = {}; try{ m = JSON.parse(localStorage.getItem(SYNC)) || {}; }catch(e){}
-  var n = 0; list.forEach(function(e){ if(e.linkTask){ m[e.linkTask] = epicProg(e).pct; n++; } });
-  if(!n) return;
-  m._ts = Date.now(); localStorage.setItem(SYNC, JSON.stringify(m)); toast(tr("pushed"));
+  /* 每次回写按当前全部已关联史诗重建同步表：已删除/改绑史诗的旧条目不残留 */
+  var m = {}, n = 0;
+  epics().forEach(function(e){ if(e.linkTask){ m[e.linkTask] = epicProg(e).pct; n++; } });
+  try{
+    if(!n){ localStorage.removeItem(SYNC); return; }
+    m._ts = Date.now();
+    localStorage.setItem(SYNC, JSON.stringify(m));
+  }catch(e){ toast(tr("pushFail")); return; }
+  toast(tr("pushed"));
 }
 function renderMs(){
   var el = $("#ms"), t = today();
@@ -551,7 +563,7 @@ document.addEventListener("drop", function(e){
 function download(name, text, type){ var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type:type })); a.download = name; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000); }
 function fname(ext){ return (S.name || "ProjectPilot-Agile").replace(/[\\/:*?"<>|]/g, "_") + "." + ext; }
 var JTYPE = { epic:"Epic", story:"Story", task:"Task", bug:"Bug" }, JST = { todo:"To Do", doing:"In Progress", review:"In Review", done:"Done" }, JPR = { highest:"Highest", high:"High", medium:"Medium", low:"Low" };
-function csvCell(v){ v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function csvCell(v){ v = String(v == null ? "" : v); if(/^[ \t\r]*[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; } /* 公式注入防护 */
 function expCsv(){
   var rows = [["Issue key","Issue Type","Summary","Status","Priority","Assignee","Story Points","Sprint","Parent","Labels","Description","Created"]];
   S.items.forEach(function(x){ rows.push([x.key, JTYPE[x.type], x.title, JST[x.status], JPR[x.prio], x.who, x.pts || "", (sp(x.sprint) || {}).name || "", x.epic ? (byId(x.epic) || {}).key || "" : "", (x.labels || []).join(" "), x.desc, x.created]); });
@@ -666,11 +678,11 @@ $("#fileIn").addEventListener("change", function(){
   var f = this.files[0], kind = this.dataset.kind; if(!f) return;
   var r = new FileReader(); r.onload = function(){
     if(kind === "impCsv" || /\.csv$/i.test(f.name)) impCsv(String(r.result));
-    else { try{ var d = JSON.parse(r.result); if(d && Array.isArray(d.items)){ S = Object.assign(blank(), d); save(); $("#projName").value = S.name || ""; render(); toast(tr("imported", { n:S.items.length })); } }catch(x){ toast("JSON ✗"); } }
+    else { try{ var d = JSON.parse(r.result); if(d && Array.isArray(d.items)){ if(S.items.length && !confirm(tr("impAsk"))) return; S = Object.assign(blank(), d); save(); $("#projName").value = S.name || ""; render(); toast(tr("imported", { n:S.items.length })); } else toast("JSON ✗"); }catch(x){ toast("JSON ✗"); } }
   }; r.readAsText(f, "utf-8");
 });
 window.addEventListener("storage", function(e){
-  if(e.key === KEY){ load(); render(); }
+  if(e.key === KEY){ if(editing){ toast(tr("storageEdit")); return; } load(); render(); }
   else if(e.key === MAIN){ renderMs(); if(view === "epics") renderEpics(); }
   else if(e.key === "gantt-workcal-v4" && W){ cal = W.load(); render(); }
   else if(e.key === "gantt-theme-v4") applyTheme();
