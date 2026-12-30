@@ -227,11 +227,12 @@ body{display:flex;flex-direction:column}
 <div id="toast"></div>
 <script>
 (function(){
-/* 一个项目 = 三份本地数据：客户节点(gantt-tool-v1)、执行任务(gantt-exec-v4)、工作日历(gantt-workcal-v4)。
-   开发任务独立视图（exec）已移除、任务在客户节点页内编辑；gantt-exec-v4 键仅为旧项目文件兼容保留，
-   导出/导入/清空/撤销仍带这三份键，旧导出文件中的 gantt-workcal-v1 导入时映射到现行键。 */
-var KEYS = ["gantt-tool-v1", "gantt-exec-v4", "gantt-workcal-v4"];
-var LEGACY_KEYS = { "gantt-workcal-v4":"gantt-workcal-v1" };
+/* 一个项目 = 三份本地数据：客户节点(gantt-tool)、执行任务(gantt-exec)、工作日历(gantt-workcal)。
+   开发任务独立视图（exec）已移除、任务在客户节点页内编辑，gantt-exec 键由主页面读写、外壳只打包带走。
+   键名已去版本号（2026-12-30）：启动时新键为空则从旧键复制（旧键保留作备份）；导出用新键名，
+   导入同时认新旧键名（旧导出文件的 gantt-tool-v1/gantt-exec-v4/gantt-workcal-v4 及更旧的 gantt-workcal-v1 均映射到新键）。 */
+var KEYS = ["gantt-tool", "gantt-exec", "gantt-workcal"];
+var LEGACY_KEYS = { "gantt-tool":["gantt-tool-v1"], "gantt-exec":["gantt-exec-v4"], "gantt-workcal":["gantt-workcal-v4", "gantt-workcal-v1"] };
 var T = {
   zh:{title:"OEM-Gantt", undo:"撤销", redo:"重做", undoTip:"撤销 (Ctrl+Z)", redoTip:"重做 (Ctrl+Y)", undoNone:"没有可撤销的操作", toV4:"ProjectPilot ↗", pnPh:"项目名称（例如：XX车型项目）", stepOem:"客户", oemAsk:"切换客户会清空已填的客户节点日期（开发任务里你自己加的任务保留），继续？", exp:"导出项目", imp:"导入项目", clr:"清空",
       clrAsk:"清空整个项目（客户节点、任务、工作日历）？", impOk:"项目已导入", impBad:"不是有效的项目文件", expOk:"项目已导出", impAsk:"导入将替换当前项目（客户节点、任务、工作日历），继续？"},
@@ -248,15 +249,16 @@ var PREVIEW = !!INLINE || !lsOk();
 function getK(k){ if(PREVIEW) return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function setK(k, v){ if(PREVIEW){ if(v === null) delete mem[k]; else mem[k] = v; return; } try{ if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
 
+KEYS.forEach(function(k){ if(!getK(k)){ var olds = LEGACY_KEYS[k] || []; for(var i = 0; i < olds.length; i++){ var v = getK(olds[i]); if(v){ setK(k, v); break; } } } }); /* 旧键迁移，旧键保留 */
 var lang = getK("gantt-shell-lang") || "zh";
 var curOem = "", oemList = null;
-function curOemFromStore(){ try{ var p = JSON.parse(getK("gantt-tool-v1") || "null"); return (p && p.oem) || ""; }catch(e){ return ""; } }
+function curOemFromStore(){ try{ var p = JSON.parse(getK("gantt-tool") || "null"); return (p && p.oem) || ""; }catch(e){ return ""; } }
 curOem = curOemFromStore();
 var fPlan = document.getElementById("fPlan");
 function $(id){ return document.getElementById(id); }
 function tr(k){ return (T[lang] || T.zh)[k] || T.zh[k] || k; }
 function toast(m){ var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1800); }
-function hasNodes(){ try{ var p = JSON.parse(getK("gantt-tool-v1") || "null"); return !!(p && p.oem && Object.keys(p.dates || {}).some(function(k){ return p.dates[k]; })); }catch(e){ return false; } }
+function hasNodes(){ try{ var p = JSON.parse(getK("gantt-tool") || "null"); return !!(p && p.oem && Object.keys(p.dates || {}).some(function(k){ return p.dates[k]; })); }catch(e){ return false; } }
 
 function post(f, msg){ try{ f.contentWindow.postMessage(msg, "*"); }catch(e){} }
 
@@ -351,7 +353,7 @@ document.querySelectorAll(".lang button").forEach(function(b){
     post(fPlan, { t:"lang", v:lang });
   });
 });
-function projName(){ try{ pushName(); var p = JSON.parse(getK("gantt-tool-v1") || "null"); return ((pn.value || (p && p.projectName)) || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 150); }catch(e){ return ""; } }
+function projName(){ try{ pushName(); var p = JSON.parse(getK("gantt-tool") || "null"); return ((pn.value || (p && p.projectName)) || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 150); }catch(e){ return ""; } }
 $("btnExp").addEventListener("click", function(){
   var data = { app:"gantt-project", version:3, savedAt:new Date().toISOString() };
   KEYS.forEach(function(k){ var v = getK(k); try{ data[k] = v ? JSON.parse(v) : null; }catch(e){ data[k] = null; } });
@@ -371,9 +373,9 @@ $("fileImp").addEventListener("change", function(){
     var d = null; try{ d = JSON.parse(r.result); }catch(e){}
     if(!d){ toast(tr("impBad")); return; }
     if(!confirm(tr("impAsk"))) return;
-    if(d.app === "gantt-project"){ KEYS.forEach(function(k){ var v = d[k] != null ? d[k] : (LEGACY_KEYS[k] ? d[LEGACY_KEYS[k]] : null); setK(k, v ? JSON.stringify(v) : null); }); }
-    else if(d.app === "gantt-exec" && d.state){ /* 执行页 JSON */ setK("gantt-exec-v4", JSON.stringify(d.state)); }
-    else if(d.oem !== undefined && d.dates){ /* 旧里程碑计划 JSON */ setK("gantt-tool-v1", JSON.stringify(d)); }
+    if(d.app === "gantt-project"){ KEYS.forEach(function(k){ var v = d[k] != null ? d[k] : null; if(v == null){ var olds = LEGACY_KEYS[k] || []; for(var i = 0; i < olds.length; i++) if(d[olds[i]] != null){ v = d[olds[i]]; break; } } setK(k, v ? JSON.stringify(v) : null); if(!v) (LEGACY_KEYS[k] || []).forEach(function(ok){ setK(ok, null); }); }); }
+    else if(d.app === "gantt-exec" && d.state){ /* 执行页 JSON */ setK("gantt-exec", JSON.stringify(d.state)); }
+    else if(d.oem !== undefined && d.dates){ /* 旧里程碑计划 JSON */ setK("gantt-tool", JSON.stringify(d)); }
     else { toast(tr("impBad")); return; }
     curOem = curOemFromStore(); renderOems();
     loadFrames(); toast(tr("impOk"));
@@ -382,7 +384,7 @@ $("fileImp").addEventListener("change", function(){
 });
 $("btnClr").addEventListener("click", function(){
   if(!confirm(tr("clrAsk"))) return;
-  KEYS.forEach(function(k){ setK(k, null); });
+  KEYS.forEach(function(k){ setK(k, null); (LEGACY_KEYS[k] || []).forEach(function(ok){ setK(ok, null); }); }); /* 连旧键一起清，防迁移复活已清项目 */
   curOem = ""; renderOems();
   loadFrames();
 });
@@ -391,7 +393,7 @@ $("btnClr").addEventListener("click", function(){
 /* ---- 撤销 / 重做（2026-10-14）：监视本地项目数据快照，任何修改都可撤销；连续快速修改（如打字）合并为一步 ---- */
 var undoSt = [], redoSt = [], UNDO_MAX = 100, lastPush = 0, holdUntil = 0;
 function snap(){ var o = {}; KEYS.forEach(function(k){ o[k] = getK(k); }); return o; }
-function snapKey(o){ try{ var p = o["gantt-tool-v1"] ? JSON.parse(o["gantt-tool-v1"]) : null; if(p){ delete p.lang; delete p.execSyncSeen; delete p.recComputed; } return JSON.stringify([p, o["gantt-exec-v4"], o["gantt-workcal-v4"]]); }catch(e){ return JSON.stringify(o); } }
+function snapKey(o){ try{ var p = o["gantt-tool"] ? JSON.parse(o["gantt-tool"]) : null; if(p){ delete p.lang; delete p.execSyncSeen; delete p.recComputed; } return JSON.stringify([p, o["gantt-exec"], o["gantt-workcal"]]); }catch(e){ return JSON.stringify(o); } }
 var lastSnap = snap(), lastKey = snapKey(lastSnap);
 function undoBtns(){ $("btnUndo").disabled = !undoSt.length; $("btnRedo").disabled = !redoSt.length; }
 function undoTick(){
@@ -406,8 +408,9 @@ setInterval(undoTick, 400);
 function restoreSnap(o){
   KEYS.forEach(function(k){
     var v = o[k];
-    if(k === "gantt-tool-v1" && v){ try{ var p = JSON.parse(v); p.lang = lang; v = JSON.stringify(p); }catch(e){} }
+    if(k === "gantt-tool" && v){ try{ var p = JSON.parse(v); p.lang = lang; v = JSON.stringify(p); }catch(e){} }
     setK(k, v);
+    if(!v) (LEGACY_KEYS[k] || []).forEach(function(ok){ setK(ok, null); }); /* 恢复为空时连旧键清，防迁移复活 */
   });
   lastSnap = snap(); lastKey = snapKey(lastSnap); lastPush = 0; holdUntil = Date.now() + 1500;
   curOem = curOemFromStore(); renderOems(); loadFrames(); undoBtns();

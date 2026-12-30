@@ -210,11 +210,13 @@ table.ep select{max-width:240px;height:26px;border-radius:6px;border:.5px solid 
 (function(){
 "use strict";
 /* ===== 存储 =====
-   pp-agile-v1       敏捷数据（与主页面 gantt-exec-v4、OEM 页互不影响）
+   pp-agile-v1       敏捷数据（与主页面 gantt-exec、OEM 页互不影响）
    pp-agile-sync     史诗 → 主页面任务的完成百分比 {taskId: pct}，主页面读取后写入自身数据
-   gantt-exec-v4     只读：主页面任务（用于史诗关联与下一个客户节点）
+   gantt-exec        只读：主页面任务（用于史诗关联与下一个客户节点）
    gantt-theme-v4 / gantt-lang-v4 与主页面共用的界面偏好 */
-var KEY = "pp-agile-v1", SYNC = "pp-agile-sync", MAIN = "gantt-exec-v4";
+var KEY = "pp-agile-v1", SYNC = "pp-agile-sync", MAIN = "gantt-exec";
+/* 键名去版本号迁移（2026-12-30）：新键为空且旧键有值时复制旧→新，旧键保留作备份 */
+(function(){ try{ [["gantt-tool","gantt-tool-v1"],["gantt-exec","gantt-exec-v4"],["gantt-workcal","gantt-workcal-v4"]].forEach(function(p){ if(!localStorage.getItem(p[0])){ var v = localStorage.getItem(p[1]); if(v) localStorage.setItem(p[0], v); } }); }catch(e){} })();
 var STATUSES = ["todo","doing","review","done"];
 var PTS = [0,1,2,3,5,8,13,21];
 var PRIOS = ["highest","high","medium","low"];
@@ -684,7 +686,7 @@ $("#fileIn").addEventListener("change", function(){
 window.addEventListener("storage", function(e){
   if(e.key === KEY){ if(editing){ toast(tr("storageEdit")); return; } load(); render(); }
   else if(e.key === MAIN){ renderMs(); if(view === "epics") renderEpics(); }
-  else if(e.key === "gantt-workcal-v4" && W){ cal = W.load(); render(); }
+  else if(e.key === "gantt-workcal" && W){ cal = W.load(); render(); }
   else if(e.key === "gantt-theme-v4") applyTheme();
 });
 
